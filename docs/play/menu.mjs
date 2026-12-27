@@ -1,5 +1,5 @@
 import { icon } from '../assets/icons.mjs';
-import { STOPS, LEG, BEGIN, BRIEF, ARRIVAL, PARTS, CARS, FORKS, TRIALS, controls, support, timeOf, bits } from './handbook.mjs';
+import { STOPS, LEG, BEGIN, BRIEF, ARRIVAL, PARTS, CARS, PUNCHES, TRIALS, controls, support, timeOf, bits } from './handbook.mjs';
 
 const words = ['Sunday','Regular','Redline'];
 const title = (n) => n===8?'Express':(n<4?'Outward':'Homeward')+' · '+(n+1)+' of 8';
@@ -10,6 +10,16 @@ const roundButton=(action,img,label,extra='')=>
 const coffee=`<a class="coffee row" href="${support}" target="_blank" rel="noopener">${icon('coffee',18)}Buy me a coffee</a>`;
 const footerBack=button('back','Back','back','','data-main');
 const yn=(v)=>v?'On':'Off';
+const punched=(s,i)=>(s.stamps & (16<<i))!==0;
+function goal(s,stage,arrived=false) {
+  if(stage===8) return '';
+  const [name,task]=PUNCHES[stage];
+  const met=punched(s,stage);
+  const prize=arrived&&s.awarded===1?' · +6 fruit':met?' · Punched':' · +6 first time';
+  return `<div class="punch-goal ${met?'punched':''}">${icon(met?'star':'ticket',24)}
+    <div><b>${name}${prize}</b> ${task}</div></div>`;
+}
+const noun=(count,singular,plural=singular+'s')=>count+' '+(count===1?singular:plural);
 const chip=(val,key,tone='')=>`<span class="chip ${tone}">${icon(key,18)}${val}</span>`;
 const toggle=(id,line,on,desc='')=>`<button type="button" data-action="${id}" class="flip" aria-pressed="${on}">
   <span>${line}${desc?'<small>'+desc+'</small>':''}</span><b>${yn(on)}</b></button>`;
@@ -31,6 +41,15 @@ export class Menu {
     this.root.hidden=false;
     this.root.className=id==='title'?'title':('overlay menu-'+id);
     this.root.innerHTML=this[id]();
+    // Keep continuing conversations clear of the departure controls.
+    if(id==='shed') {
+      const dock=document.createElement('div'), caption=document.getElementById('caption');
+      dock.id='crew-dock';
+      dock.hidden=caption.hidden;
+      dock.innerHTML=caption.innerHTML;
+      dock.setAttribute('aria-hidden','true');
+      this.root.querySelector('.bar').append(dock);
+    }
     const el=(focus && this.root.querySelector('[data-action="'+focus+'"]')) ||
       this.root.querySelector('[data-main]') || this.root.querySelector('button');
     if (focus) {
@@ -56,12 +75,12 @@ export class Menu {
     const g=this.g, s=g.t.state, saved=g.book.started, quiet=g.prefs.muted;
     const message=!g.book.available?'Storage unavailable. Progress lasts for this tab.':
       g.book.recovered?'Restored the last safe stop.':saved?(s.status===1?'Run saved · '+STOPS[s.stage]+' · '+Math.ceil(g.t.length-g.t.x)+' m left':
-      s.finished===8?'All towns in bloom · '+bits(s.stamps)+'/4 special services':'Next stop · '+STOPS[s.finished]):'';
-    const canSeed=g.requestSeed && s.finished>=8;
+      s.finished===8?'All towns in bloom · '+bits(s.stamps&15)+'/4 specials':'Next stop · '+STOPS[s.finished]):'';
+    const canSeed=g.requestSeed && s.finished>=8 && s.status!==1;
     return `<div class="title-menu">
       <h1><img class="logo" src="../assets/wordmark.svg" alt="Orchard Overdrive"></h1>
       <div class="title-actions">
-        ${message?'<div class="save-note">'+message+'</div>':''}
+        ${message||g.prefs.livery!=='Coral'?'<div class="save-note">'+(message||g.prefs.livery+' paint fitted')+'</div>':''}
         ${button('continue',canSeed?'Express #'+g.requestSeed:saved?'Continue':'Start the engine','play','hot big','data-main')}
         <div class="row">${button('guide','How to play','guide')}${button('settings','Settings','gear')}</div>
       </div>
@@ -76,7 +95,8 @@ export class Menu {
     const g=this.g, s=g.t.state;
     return this.ticket('On the brakes',title(s.stage)+' · '+words[s.difficulty],`
       <p class="lead">To ${STOPS[s.stage]} · ${Math.max(0,Math.ceil(g.t.length-g.t.x))} m left</p>
-      <p>${BRIEF[s.stage]}</p>
+      <p>${s.trial?TRIALS[s.trial][1]:BRIEF[s.stage]}</p>
+      ${goal(s,s.stage)}
       <div class="pause-grid">${button('resume','Resume','play','hot','data-main')}
       ${button('retry','Retry run','replay')}
       ${button('guide','How to play','guide')}
@@ -105,6 +125,7 @@ export class Menu {
       <p>Bends, crosswinds and low gates have a maximum speed. Jumps have a minimum. A clean pass within 9 km/h of the number earns a bonus. Switching lines changes what’s ahead.</p>
       <h3>Feed the orchard</h3><p>Each catch waters a tree and stores rain. Use the hose again away from balloons to water the next car. Within 10 metres of a balloon you score a perfect catch. The blue lamp marks the next tree.</p>
       <h3>Grow your train</h3><p>Each outward run rescues a tree. Trade your fruit for equipment in the shed. Select two cars to swap their places. A trip home brings new planting boards. Slow to the limit and use the hose in the ring to plant.</p>
+      <h3>Brass tickets</h3><p>Each leg has one optional challenge. Check Pause or the Route tab. Your first punch earns six extra fruit. The first one takes seven balloons on the upper line.</p>
       <p>For an easier drive, choose Sunday in Settings. You can turn on speed, rain and planting assistance separately. Your choices never block a route.</p></div>`,
       footerBack+button('settings','Driving aids','gear'),'wide guide');
   }
@@ -120,6 +141,9 @@ export class Menu {
         ${toggle('aid-2','Planting help',!!(s.assists&4),'Release stock when the speed is safe.')}
         ${toggle('hints','Driving tips',p.hints)}
         <h3>Display</h3>
+        ${g.book.liveries.length>1?
+          '<button class="flip" data-action="livery"><span>Engine paint<small>Cycle through your colors.</small></span><b>'+p.livery+'</b></button>':
+          '<p class="explain">Punch all eight brass tickets for Bluebell paint. Look for a hidden color in the timetable.</p>'}
         ${toggle('reduced','Reduced motion',p.reduced,'Less sway, spray and shake.')}
         <button class="flip" data-action="performance"><span>Rendering<small>Economy limits drawing to 30 fps.</small></span>
           <b>${({auto:'Auto',full:'Full',low:'Economy'})[p.performance]}</b></button>
@@ -152,7 +176,8 @@ export class Menu {
       <div class="scoreline">${chip(timeOf(s.tick),'clock')}${chip(s.caught+' rain','hose')}
         ${chip(s.close+' close','star')}${s.planted?chip(s.planted+' planted','plant'):''}
         ${chip('+'+s.prize+' fruit','fruit','special')}</div>
-      <p class="result-line">${badge} · ${s.perfect} perfect catches · ${s.hits} hits${s.attempts?' · '+s.attempts+' loops':''}</p>`,
+      <p class="result-line">${badge} · ${noun(s.perfect,'perfect catch','perfect catches')} · ${noun(s.hits,'hit')}${s.attempts?' · '+noun(s.attempts,'loop'):''}</p>
+      ${goal(s,s.stage,true)}`,
       (express?button('retry','Repeat','replay'):'')+
       button(s.stage===7?'bloom':'shed',s.stage===7?'See the bloom':'Rail shed',s.stage===7?'plant':'next','hot','data-main'),'arrival',false);
   }
@@ -176,7 +201,7 @@ export class Menu {
     return this.ticket('Every tree came home','Chalk Bend · End of the line',`
       <p class="lead">The fruit on the waybill was a promise.</p>
       <p>At the first spring harvest, Nell takes the old train out once more. This time, people are waiting at every stop. Bram saves her a seat under the orange tree.</p>
-      <div class="scoreline">${chip(s.gardens+' gardens','plant')}${chip(s.total_rain+' rain','hose')}${chip(bits(s.medals&255)+'/8 clean','star')}</div>
+      <div class="scoreline">${chip(s.gardens+' gardens','plant')}${chip(s.total_rain+' rain','hose')}${chip(bits(s.medals&255)+'/8 clean','star')}${chip(bits(s.stamps>>4)+'/8 punched','ticket')}</div>
       <p class="result-line">Made by nearbycoder · Built with Blood</p>
       <p>Seed Express and four special services are now on the timetable. Your train, equipment and fruit travel with you.</p>`,
       button('replay-bloom','Watch again','replay')+button('express','Seed Express','ticket','hot','data-main'),'ending',false);
@@ -232,13 +257,17 @@ export class Menu {
       <div class="eyebrow">${title(i)}</div>
       <h3>${LEG[i]}</h3>
       <p>${BRIEF[i]}</p>
+      ${goal(s,i)}
     </div>`;
   }
   route() {
     const s=this.g.t.state;
-    return `<div class="loggrid">${LEG.slice(0,8).map((name,i)=>`
-    <button data-action="leg-${i}" class="log-item" aria-pressed="${this.district===i}" ${i>s.finished?'disabled':''}>
+    return `<div class="route-summary">${chip(bits(s.medals&255)+'/8 clean runs','star')}${chip(bits(s.stamps>>4)+'/8 brass tickets','ticket')}</div>
+      <p class="route-tip">${(s.stamps>>4)===255?'Bluebell engine paint unlocked in Settings.':'Punch all eight tickets for Bluebell engine paint.'}</p>
+      <div class="loggrid">${LEG.slice(0,8).map((name,i)=>`
+    <button data-action="leg-${i}" class="log-item" aria-pressed="${(this.district??Math.min(s.finished,7))===i}" ${i>s.finished?'disabled':''}>
       <b>${i+1}</b><span>${name}<small>${i?STOPS[i-1]:BEGIN} → ${STOPS[i]}</small></span>
+      ${punched(s,i)?'<span class="punch-icon" aria-label="Brass ticket">'+icon('ticket',21)+'</span>':''}
       ${icon(s.medals&(1<<i)?'star':i<s.finished?'check':i===s.finished?'next':'lock',20)}</button>`).join('')}</div>
       ${this.brief()}`;
   }
@@ -259,7 +288,7 @@ export class Menu {
         ${all?'<p>Fastest · '+timeOf(all)+' on #'+s.best_seed+'</p>':''}
         ${selected?button('no-trial','Use seed','ticket','sea'):'<div class="chip special">'+icon('check',16)+' Seed selected</div>'}
       </div>
-      <div><p class="eyebrow">Special services · ${bits(s.stamps)}/4</p>
+      <div><p class="eyebrow">Special services · ${bits(s.stamps&15)}/4</p>
         ${TRIALS.slice(1).map(([title,goal],i)=>`
           <button class="log-item trial" data-action="trial-${i+1}" aria-pressed="${selected===i+1}">
            ${icon(s.stamps&(1<<i)?'star':'ticket',22)}

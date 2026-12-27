@@ -26,8 +26,10 @@ function drive(t, lane, omit = false) {
     else if (s.throttle) keys |= I.POWER;
   } else if (!s.throttle) keys |= I.POWER;
   if (rain && Math.abs(rain.x - x) <= 6 && !s.hose) keys |= I.HOSE;
+  if (s.stage===5 && s.water>1 && !s.hose && !rain && !plot) keys |= I.HOSE;
   if (plot && !omit && Math.abs(plot.x - x) < 8 && (!plot.value || s.speed <= plot.value)) keys |= I.HOSE;
-  if (s.charge === 100 && !s.boost && !danger && !plot) keys |= I.BOOST;
+  const safeBoost = s.stage===4 && !slowing || (!danger && !plot);
+  if (s.charge === 100 && !s.boost && safeBoost && s.trial!==2 && s.stage!==7) keys |= I.BOOST;
   return keys;
 }
 
@@ -91,6 +93,16 @@ console.table(row.map(([leg,seconds,hits,rain,plant,fruit,minLead]) => ({leg,sec
 assert.equal(train.state.finished,8);
 assert.equal(train.state.gardens,8);
 assert.equal(train.state.kit,63);
+const wallet = () => {
+  for (let i=6; i<10; i++) {
+    const bank=train.state.bank;
+    if (train.buy(i)) {
+      assert.equal(train.state.bank,bank-train.price(i));
+      assert(!train.buy(i));
+    }
+  }
+};
+wallet();
 for (const seed of [1,2,37,268,941,3999,6444,9999]) {
   assert(train.start(8,seed));
   const first = JSON.stringify(train.posts);
@@ -100,7 +112,53 @@ for (const seed of [1,2,37,268,941,3999,6444,9999]) {
   assert.equal(train.state.status,MODE.ARRIVE);
   assert(train.state.best_ticks > 0);
   train.shed();
+  wallet();
 }
+assert.equal(train.state.kit,1023);
+assert.equal(train.state.gardens,8);
+assert.equal(train.state.cars,5);
+
+// Replays cannot add more gardens or cars. A brass punch pays just once.
+for (const [i,lane] of [1,2,2,7,2,3,2,0].entries()) {
+  assert(train.start(i));
+  const first = !(train.state.stamps & (16<<i));
+  leg(train,lane);
+  const s=train.state;
+  const summary=[i,s.status,s.tick,s.hits,s.caught,s.close,s.perfect,s.charge,s.fruit,s.boosts,s.planted];
+  console.log('Replay',summary.join(' '));
+  assert.equal(s.status,MODE.ARRIVE);
+  assert.equal(s.awarded,first?1:2,'Punch leg '+(i+1));
+  assert.equal(s.gardens,8);
+  assert.equal(s.cars,5);
+  train.shed();
+}
+assert.equal(train.state.stamps >> 4,255);
+assert.equal(train.state.medals & 255,255);
+
+const best=train.state.best_ticks;
+for (const [trial,seed] of [0,4815,1604,7139,9229].entries()) {
+  if (!trial) continue;
+  assert(train.service(trial));
+  assert.equal(train.state.seed,seed);
+  const lane=train.forks.reduce((n,p)=>n+(p.value===3?1<<(p.lane-1):0),0);
+  for (let attempt=0; attempt<2; attempt++) {
+    const m=leg(train,lane);
+    const s=train.state;
+    assert.equal(s.status,MODE.ARRIVE);
+    assert.equal(s.trial,trial);
+    assert.equal(s.awarded,1);
+    assert.equal(s.best_ticks,best);
+    if (attempt===0) {
+      console.log('Special',trial,seed,(s.tick/60).toFixed(2),'s, minimum lead',Math.floor(m.slowest));
+      const prize=s.prize;
+      train.retry();
+      assert.equal(s.prize,0);
+      train.firstPrize=prize;
+    } else assert.equal(s.prize,train.firstPrize-20);
+  }
+  train.shed();
+}
+assert.equal(train.state.stamps,4095);
 
 const guided = new Train(bytes);
 guided.help(0,4);
@@ -112,4 +170,4 @@ for (let i=0; i<8; i++) {
   guided.shed();
 }
 assert.equal(guided.state.gardens,8);
-console.log('Eight legs, delivery loop, saves, six upgrades, eight express seeds and guided runs passed.');
+console.log('Eight legs, eight punches, all upgrades, eight express seeds, four specials, delivery loop, saves and guided runs passed.');

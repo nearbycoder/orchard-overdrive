@@ -111,6 +111,29 @@ test "garage purchases, adjacency and permanent improvement" {
     assert valid(e) == 1
 }
 
+test "the upper rain line earns a brass punch only once" {
+    let e = Engine.default()
+    fresh(mut e)
+    let lap: i32 = 0
+    while lap < 2 {
+        assert start(mut e, 0, 11) == 1
+        while e.status == 1 && e.tick < 4900 {
+            let throwing = next_fork(e) >= 0 && e.route == 0
+            step(mut e, if throwing { 40 } else { 32 })
+        }
+        assert e.status == 2
+        assert e.caught == 7
+        assert e.stamps == 16
+        assert e.awarded == lap + 1
+        let base = 6 + e.fruit + e.perfect + e.close + if e.result == 2 { 3 } else { 0 }
+        if lap == 0 { assert e.prize == base + 6 }
+        else { assert e.prize == base }
+        assert valid(e) == 1
+        shed(mut e)
+        lap += 1
+    }
+}
+
 test "first load and corrupted saves" {
     let e = Engine.default()
     assert valid(e) == 0

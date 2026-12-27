@@ -2,6 +2,33 @@ namespace orchard
 
 // Input bits: toggle traction, hold brake, pulse hose, throw points,
 // engage overdrive, hold hose for the next target. All timers count 60 Hz ticks.
+// A dust tongue accelerates in the open gaps between the mesas. Location,
+// never race position, determines its strength. Both ends ramp over 34 m.
+priv fn wall(x: i32, start: i32, end: i32, strength: i32) -> i32 {
+    if x <= start || x >= end { return 0 }
+    let edge = std.num.min(x - start, end - x)
+    strength * std.num.min(34, edge) / 34
+}
+
+@export("orchard_squall")
+pub fn current_squall(e: Engine) -> i32 { squall(e) }
+
+priv fn squall(e: Engine) -> i32 {
+    if e.difficulty == 0 { return 0 }
+    let x = e.distance / 216
+    match e.stage {
+        0 => wall(x, 166, 371, 61),
+        1 => wall(x, 412, 678, 66),
+        2 => wall(x, 494, 837, 89),
+        3 => wall(x, 525, 809, 96) + wall(x, 1281, 1547, 94),
+        4 => wall(x, 226, 567, 97) + wall(x, 1267, 1572, 91),
+        5 => wall(x, 378, 714, 91) + wall(x, 1167, 1455, 87),
+        6 => wall(x, 254, 554, 98) + wall(x, 837, 1060, 77),
+        7 => wall(x, 112, 339, 81) + wall(x, 526, 784, 83),
+        _ => wall(x, 363, 667, 81) + wall(x, 1514, 1782, 72),
+    }
+}
+
 pub fn wind_speed(e: Engine) -> i32 {
     let base: i32 = match e.stage {
         0 => 66, 1 => 72, 2 => 79, 3 => 86, 4 => 91,
@@ -9,7 +36,10 @@ pub fn wind_speed(e: Engine) -> i32 {
     }
     let tune: i32 = match e.difficulty { 0 => -22, 2 => 13, _ => 0 }
     let surge: i32 = if e.stage >= 3 { (e.tick / 180 + e.stage) % 9 - 4 } else { 0 }
-    base + tune + surge + if e.trial == 3 { 22 } else { 0 }
+    // Dust Devil has a faster sustained front and shallower local gusts.
+    // This leaves a narrow but driveable path even on Redline.
+    let gust = squall(e)
+    base + tune + surge + if e.trial == 3 { 22 + gust * 4 / 5 } else { gust }
 }
 
 priv fn charge_up(mut e: Engine, amount: i32) {

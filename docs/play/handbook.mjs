@@ -45,6 +45,16 @@ export const PARTS=[
   ['Rivet crew','wrench','Every third balloon repairs one dent.'],
   ['Storm horn','shield','Spend 40 pressure to block a hit whenever you can.'],
 ];
+export const PUNCHES=[
+  ['Seven drops','Take the upper line and catch all seven balloons.'],
+  ['Wind chime','Earn two close shaves at speed boards.'],
+  ['Flying freight','Take the lower line, then the upper. Finish all three jumps without a hit.'],
+  ['Sunset mail','Finish in 58 seconds or less with no hits.'],
+  ['Bottle rocket','Boost four times and plant on the first approach.'],
+  ['Market day','Harvest 30 fruit before delivery bonuses.'],
+  ['Mirror glass','Get three perfect catches and take no hits.'],
+  ['On borrowed steam','Plant all three without looping back or using overdrive.'],
+];
 export const TRIALS=[
   null,
   ['Blue Ribbon','Catch all eight balloons. There is one on each arm of every fork.'],
@@ -63,6 +73,7 @@ export const controls=[
   ['switch','Switch','X','X','Choose upper or lower when a fork appears. The lever locks as the nose passes the points.'],
   ['boost','Overdrive','Shift','Y','Use a full gauge for a rush of speed and temporary protection.'],
   ['pause','Pause','Esc or P','Start','Menus use arrows or D-pad, Enter or A to select, Esc or B to go back.'],
+  ['guide','Menu focus','Tab','LB / RB','Move through every control in order. Scroll with Page Up and Page Down or the right stick.'],
 ];
 export const support='https://buymeacoffee.com/nearbycoder';
 export const source='https://github.com/nearbycoder/orchard-overdrive';

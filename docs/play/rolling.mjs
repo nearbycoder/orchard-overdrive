@@ -120,7 +120,8 @@ export class RollingStock {
     const rise=(sin(angle*2)*1.26 + sin(tick*.174)*.65)*motion;
     c.save(); c.translate(170,138+rise); c.rotate(transfer*.00046*motion);
     c.translate(-170,-138);
-    c.drawImage(this.art.locomotive,0,0,350,190);
+    const skin=this.art[this.livery?.toLowerCase()] || this.art.locomotive;
+    c.drawImage(skin,0,0,350,190);
     if(quality) {
       c.save();
       c.globalCompositeOperation='screen';

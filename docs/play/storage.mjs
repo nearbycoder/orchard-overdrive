@@ -2,7 +2,7 @@ const KEY='nearbycoder.orchard-overdrive.v4';
 const defaults=()=>({
   master:85, music:75, effects:78, crew:96, muted:false, captions:true,
   reduced:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false,
-  performance:'auto', hints:true,
+  performance:'auto', hints:true, livery:'Coral',
 });
 
 function options(obj={}) {
@@ -13,6 +13,7 @@ function options(obj={}) {
     if(typeof initial==='boolean') next[key]=x;
     if(typeof initial==='number' && Number.isInteger(x) && x>=0 && x<=100) next[key]=x;
     if(key==='performance' && ['auto','full','low'].includes(x)) next[key]=x;
+    if(key==='livery' && ['Coral','Sunbird','Bluebell'].includes(x)) next[key]=x;
   }
   return next;
 }
@@ -26,6 +27,7 @@ export class Logbook {
     this.started=false;
     this.records={};
     this.outro=false;
+    this.sunbird=false;
     try {
       const store=window.localStorage;
       const primary=store.getItem(KEY);
@@ -44,6 +46,8 @@ export class Logbook {
       const data=JSON.parse(text);
       if(data?.version!==4 || !this.t.restore(data.engine)) return false;
       this.prefs=options(data.options);
+      this.sunbird=data.sunbird===true;
+      if(!this.liveries.includes(this.prefs.livery)) this.prefs.livery='Coral';
       this.started=!!data.started;
       this.outro=!!data.outro;
       this.records={};
@@ -53,6 +57,12 @@ export class Logbook {
       return true;
     } catch { return false; }
   }
+  get liveries() {
+    const choices=['Coral'];
+    if(this.sunbird)choices.push('Sunbird');
+    if((this.t.state.stamps>>4)===255)choices.push('Bluebell');
+    return choices;
+  }
   best(seed,ticks) {
     if(!this.records[seed]||ticks<this.records[seed]) this.records[seed]=ticks;
   }
@@ -61,7 +71,7 @@ export class Logbook {
     try {
       const data=JSON.stringify({
         version:4, engine:this.t.snapshot(), options:this.prefs, started:this.started,
-        records:this.records, outro:this.outro,
+        records:this.records, outro:this.outro, sunbird:this.sunbird,
       });
       localStorage.setItem(KEY,data);
       if(checkpoint) localStorage.setItem(KEY+'.last',data);
@@ -70,6 +80,8 @@ export class Logbook {
   }
   reset() {
     this.t.reset();
+    this.prefs.livery='Coral';
+    this.sunbird=false;
     this.records={};
     this.started=false;
     this.outro=false;

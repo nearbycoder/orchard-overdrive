@@ -103,6 +103,16 @@ export class Driver {
       }
       return;
     }
+    if(['PageUp','PageDown','Home','End'].includes(code)) {
+      const page=this.g.screen.querySelector('.body');
+      if(page) {
+        e.preventDefault();
+        if(code==='Home') page.scrollTop=0;
+        else if(code==='End') page.scrollTop=page.scrollHeight;
+        else page.scrollTop+=(code==='PageUp'?-1:1)*page.clientHeight*.77;
+      }
+      return;
+    }
     if(code.startsWith('Arrow')) {
       e.preventDefault();
       this.navigate(code.slice(5));
@@ -128,6 +138,12 @@ export class Driver {
     const current=document.activeElement,i=a.indexOf(current);
     const horizontal=dir==='Left'||dir==='Right';
     const delta=dir==='Up'||dir==='Left'?-1:1;
+    const page=this.g.screen.querySelector('.body');
+    if(!tab && !horizontal && page && !page.querySelector('button,a,input') && page.scrollHeight>page.clientHeight) {
+      const old=page.scrollTop;
+      page.scrollTop+=delta*page.clientHeight*.67;
+      if(Math.abs(page.scrollTop-old)>1) return;
+    }
     if(i>=0 && current.type==='range' && horizontal) {
       if(delta>0) current.stepUp(); else current.stepDown();
       current.dispatchEvent(new Event('input',{bubbles:true}));
@@ -185,6 +201,11 @@ export class Driver {
       }
     } else {
       if(pressed(0)) this.select();
+      else if(pressed(4)||pressed(5)) this.navigate(pressed(4)?'Up':'Down',true);
+      else if(Math.abs(pad.axes[3]||0)>.4) {
+        const page=this.g.screen.querySelector('.body');
+        if(page) page.scrollTop+=Math.sign(pad.axes[3])*8;
+      }
       else if(direction && (direction!==this.prevDir || now>this.repeat)) {
         this.navigate(direction);
         this.repeat=now+(direction===this.prevDir?142:350);

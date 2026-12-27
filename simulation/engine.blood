@@ -285,6 +285,22 @@ pub fn approach(mut e: Engine) {
     e.attempts += 1
 }
 
+// The lower four stamp bits are special services, the next eight are the
+// brass punches from individual story legs. First punches pay a bonus once.
+pub fn brass_ticket(e: Engine) -> bool {
+    match e.stage {
+        0 => e.caught == 7,
+        1 => e.close >= 2,
+        2 => e.route == 2 && e.hits == 0,
+        3 => e.tick <= 3480 && e.hits == 0,
+        4 => e.boosts >= 4 && e.attempts == 0,
+        5 => e.fruit >= 30,
+        6 => e.hits == 0 && e.perfect >= 3,
+        7 => e.boosts == 0 && e.attempts == 0 && e.planted == 3,
+        _ => false,
+    }
+}
+
 pub fn arrive(mut e: Engine) {
     e.status = 2
     e.prize = 6 + e.fruit + e.close + e.perfect + e.planted * 3
@@ -292,6 +308,16 @@ pub fn arrive(mut e: Engine) {
     if e.result == 2 {
         e.prize += 3
         e.medals |= bit(e.stage)
+    }
+    if e.stage < 8 && brass_ticket(e) {
+        let stamp = 4 + e.stage
+        if !has(e.stamps, stamp) {
+            e.prize += 6
+            e.awarded = 1
+        } else {
+            e.awarded = 2
+        }
+        e.stamps |= bit(stamp)
     }
     if e.trial > 0 {
         let met = match e.trial {

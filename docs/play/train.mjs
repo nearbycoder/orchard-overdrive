@@ -76,6 +76,8 @@ export class Train {
   help(level, flags) { this.api.orchard_help(this.base, level, flags); this.book(); }
   get x() { return this.state.distance / 216; }
   get lead() { return this.state.lead / 216; }
+  // Older cached builds can finish loading during a Pages deployment.
+  get squall() { return this.api.orchard_squall?.(this.base) || 0; }
   get points() { return this.posts[this.api.orchard_points(this.base)] || null; }
   car(slot) { return Math.floor(this.state.order / (10 ** slot)) % 10; }
   done(p) { return !!(this.state.flags & (1 << p.i)); }

@@ -13,7 +13,7 @@ export class SoundDeck {
     this.gains={};
     this.active=false;
     this.paused=false;
-    this.playing=[];
+
     this.queue=[];
     this.speech=0;
     this.scene='title';
@@ -82,6 +82,8 @@ export class SoundDeck {
     else this.ctx.resume().catch(()=>{});
   }
   goto(scene,stage=0) {
+    // Let an arrival conversation continue while the player fits the car.
+    if(scene==='shed' && this.scene==='shed') return;
     this.scene=scene;
     this.stage=stage;
     this.queue.length=0;

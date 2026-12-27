@@ -6,22 +6,28 @@ import { Cab } from './cab.mjs';
 import { Driver } from './input.mjs';
 import { Menu } from './menu.mjs';
 import { Logbook } from './storage.mjs';
-import { STOPS, PARTS, CARS, TRIALS } from './handbook.mjs';
+import { STOPS, PARTS } from './handbook.mjs';
 
 const byId = id => document.getElementById(id);
 const FPS = 60;
 const frame = 1 / FPS;
-const isPad = () => document.body.dataset.input === 'pad';
+
 const clip = (val,a,b) => Math.max(a,Math.min(b,val));
 
 function caption(data) {
   const el=byId('caption');
-  if(!data) { el.hidden=true; el.replaceChildren(); return; }
+  const dock=byId('crew-dock');
+  if(!data) {
+    el.hidden=true; el.replaceChildren();
+    if(dock)dock.hidden=true;
+    return;
+  }
   const tag=document.createElement('b');
   tag.textContent=data.who;
   el.className=data.who.toLowerCase();
   el.replaceChildren(tag,document.createTextNode(data.line));
   el.hidden=false;
+  if(dock) { dock.hidden=false;dock.innerHTML=el.innerHTML; }
 }
 
 class Game {
@@ -43,7 +49,16 @@ class Game {
     this.wait=0;
     this.slow=0;
     this.dormant=false;
-    const seed=new URL(location.href).searchParams.get('seed');
+    const parameters=new URL(location.href).searchParams;
+    if(parameters.get('ticket')==='sunbird') {
+      this.book.sunbird=true;
+      this.prefs.livery='Sunbird';
+      this.book.save();
+      const clean=new URL(location.href);
+      clean.searchParams.delete('ticket');
+      try { history.replaceState(null,'',clean); } catch {}
+    }
+    const seed=parameters.get('seed');
     this.requestSeed=/^[0-9]{1,4}$/.test(seed) && Number(seed)>0?Number(seed):0;
     this.menu.seed=this.requestSeed || this.t.state.seed;
     this.bind();
@@ -182,6 +197,7 @@ class Game {
     this.sound.goto('drive',s.stage);
     this.trip=new Set();
     this.wait=returning?1.35:0;
+    if(this.requestSeed && s.stage===8) this.requestSeed=0;
     this.book.started=true;
     this.book.outro=false;
     this.book.save(true);
@@ -198,8 +214,9 @@ class Game {
   mute() {
     this.prefs.muted=!this.prefs.muted;
     this.sound.mix(this.prefs);this.book.save();
-    if(this.mode==='drive') this.cab.mute(this.prefs);
-    else this.menu.draw(this.mode,'mute');
+    this.cab.mute(this.prefs);
+    if(this.mode==='title'||this.mode==='settings') this.menu.draw(this.mode,'mute');
+    else this.notify(this.prefs.muted?'Sound muted':'Sound on');
   }
   pause() {
     if(this.mode!=='drive')return;
@@ -241,7 +258,7 @@ class Game {
         if(s.newcomer===2)this.sound.say('pear');
         if(s.newcomer===3)this.sound.say('flywheel','apricots');
         if(s.stage===3) this.sound.say('tags','towns','turn','storm');
-        if(s.stage===7) this.sound.say('salt','yard');
+        // The homecoming exchange plays once, over the spring sequence.
       }
     } else {
       this.sound.effect('brake',.82);
@@ -270,7 +287,12 @@ class Game {
       case 'shed':case 'leave':this.toShed(s.stage===8?'express':'cars');return;
       case 'express':this.toShed('express');return;
       case 'guide':case 'settings':case 'reset':case 'abandon':this.nested(action);return;
-      case 'erase':this.book.reset();this.home();return;
+      case 'erase':this.book.reset();this.apply();this.home();return;
+      case 'livery': {
+        const choices=this.book.liveries;
+        this.prefs.livery=choices[(choices.indexOf(this.prefs.livery)+1)%choices.length];
+        break;
+      }
       case 'difficulty':t.help(n,s.assists);break;
       case 'aid':
         if(s.difficulty===0&&n<2) t.help(1,(s.assists|3)^(1<<n));
@@ -323,6 +345,7 @@ class Game {
         this.book.outro=true;this.book.save(true);
         this.bloomClock=0;
         this.scene.reset();
+        this.scene.bloom=this.prefs.reduced?1:.001;
         this.sound.effect('bloom',.88);
         this.sound.goto('bloom');
         this.sound.say('salt','yard');
@@ -398,8 +421,8 @@ class Game {
     }
     if(this.mode==='bloom') {
       this.bloomClock+=dt;
-      this.scene.bloom=this.prefs.reduced?1:clip(this.bloomClock/3.6,0,1);
-      if(this.bloomClock>8.6) this.action('credits');
+      this.scene.bloom=this.prefs.reduced?1:clip(this.bloomClock/4.8,.001,1);
+      if(this.bloomClock>10.5) this.action('credits');
     }
     if(!this.sound.paused) this.sound.update(dt,this.t.state,this.t.lead);
   }

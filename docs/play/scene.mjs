@@ -22,8 +22,29 @@ function pipe(c,x,y,u,v,arc,water=false,progress=.4) {
   }
 }
 
+// Transparent wedges and stipples mimic the dry brush used in the sky.
+// Cache each puff so the engine only translates the pigment at run time.
+function bakeSteam(key) {
+  return sprite(160,118,c=>{
+    const pal=['#ffdfb057','#fff2cf65','#ffefcd70','#fff5d69b','#fff4d3a4'];
+    for(let i=0;i<39;i++) {
+      const a=TAU*noise(key+i*6.41);
+      const r=noise(2.69*i+key)**.55;
+      const x=80+cos(a)*39*r,y=58+sin(a)*29*r;
+      const size=12+noise(79*i+key*13)*19;
+      oval(c,x,y,size,size*.72,pal[i%5],-.2);
+    }
+    for(let i=0;i<93;i++) {
+      const a=TAU*noise(i*71.58);
+      const d=.4+noise(i*34+key)*.66;
+      const x=80+cos(a)*59*d,y=58+sin(a)*41*d;
+      oval(c,x,y,1+noise(i)*7,.5+noise(i+81)*2.6,pal[i%5],-.44);
+    }
+  });
+}
+
 class Pieces {
-  constructor() { this.items=[]; }
+  constructor(puffs=null) { this.items=[];this.puffs=puffs; }
   add(x,y,vx,vy,g,size,duration,col,kind=0) {
     if(this.items.length>=370) return;
     this.items.push({x,y,vx,vy,g,size,duration,col,kind,age:0});
@@ -46,8 +67,9 @@ class Pieces {
       const r=p.size*(1-q*.63);
       c.globalAlpha=1-q*q;
       if(p.kind===1) {
-        c.globalAlpha*=.44;
-        oval(c,p.x,p.y,p.size*(1+q*1.68),p.size*(.87+q),p.col);
+        c.globalAlpha*=.38*(1-q*.73);
+        const w=p.size*(1.89+q*3.82);
+        c.drawImage(this.puffs[floor(p.size)%3],p.x-w*.5,p.y-w*.35,w,w*.72);
       } else if(p.kind===2) sparkle(c,p.x,p.y,r*1.6,p.col);
       else if(p.kind===3) line(c,p.col,r,p.x,p.y,p.x-p.vx*.034,p.y-p.vy*.034);
       else oval(c,p.x,p.y,r*1.4,r*.81,p.col,q*5.2);
@@ -67,7 +89,7 @@ export class Scene {
     this.land=new Scenery(art);
     this.view=new Track();
     this.debris=new Pieces();
-    this.vapor=new Pieces();
+    this.vapor=new Pieces([bakeSteam(16),bakeSteam(4),bakeSteam(33)]);
     this.floaters=[];
     this.buffers=[];
     this.motion=1;
@@ -95,6 +117,13 @@ export class Scene {
   options(settings) {
     this.motion=settings.reduced?0:1;
     this.quality=settings.performance!=='low';
+    this.stock.livery=settings.livery||'Coral';
+    const id=this.stock.livery.toLowerCase();
+    if(id!=='coral' && !this.art[id]) {
+      const img=new Image();
+      img.src=new URL('../assets/'+id+'.webp',import.meta.url);
+      img.decode().then(()=>{this.art[id]=img;}).catch(()=>{});
+    }
     this.fit();
   }
   reset() {
@@ -144,10 +173,15 @@ export class Scene {
       this.pop('OVERDRIVE!',first.x,first.y-183*first.scale,brass);
       this.debris.cloud(first.back,first.y-64,confetti,fewer?6:32,180);
     }
-    if(signal & SIG.SERVICE) this.pop('PIT STOP',first.x,first.y-189*first.scale,'#c7f98c');
+    if(signal & SIG.SERVICE) this.pop('SIDING +2',first.x,first.y-189*first.scale,'#c7f98c');
+    if(signal & SIG.REPAIR) this.pop('REPAIRED',first.x,first.y-141*first.scale,'#f7ff8c');
+    if(signal & SIG.GUARD) {
+      this.debris.cloud(first.front,first.y-39,['#94ffea','#fff898','#6bddff'],fewer?7:26,205);
+      this.pop('HORN SAVE',first.x+12,first.y-177*first.scale,'#a9fff0');
+    }
     if(signal & SIG.PEAR) {
       const pear=view.parts.find(p=>p.species===2);
-      if(pear) this.pop('+1 DEW',max(72,pear.x),pear.y-172*pear.scale,'#c5ffff');
+      if(pear) this.pop(s.kit&128?'+2 DEW':'+1 DEW',max(72,pear.x),pear.y-172*pear.scale,'#c5ffff');
     }
   }
   pop(text,x,y,col) {
@@ -177,20 +211,26 @@ export class Scene {
           s.braking && i===0?'#ffc443':mist[floor(r*5)],3);
         if(i===0 || s.boost) this.debris.add(x+13,h,-spd,-173*v,484,1+r*3.2,.19+r*.31,'#fffdf2');
       }
+      if(i===0 && this.quality && s.speed>75) {
+        const saltX=lerp(a.back,a.front,.14+.65*r);
+        const saltY=h+(saltX-a.x)*Math.tan(a.angle);
+        this.debris.add(saltX,saltY,-spd*(.67+.37*v),-138*v,442,1.25+v*3.2,.24+.17*v,
+          s.braking?'#ffad42':'#fff8df',3);
+      }
       if(i===0 && r>.31) {
         this.vapor.add(a.back+12,h-11,-spd*.6,-15-r*50,62,6+13*v,.31+.32*v,'#ffecda',1);
       }
     }
-    if (sin(p*29)>.32) {
+    if (sin(p*24)>.62) {
       const u=noise(view.x);
-      this.vapor.add(first.x-92*first.scale,first.y-160*first.scale,-125-s.speed*2.1,-72-u*42,
-        -25,8+u*14,.59+.26*u,s.boost?'#ffeeba':'#fffde7',1);
+      this.vapor.add(first.x-102*first.scale,first.y-166*first.scale,-98-s.speed*1.73,-71-u*76,
+        -20,(9+u*17)*first.scale,.6+.28*u,s.boost?'#ffeeba':'#fffde7',1);
     }
   }
 
   trains(c,t,quality) {
     const s=t.state, view=this.view;
-    const data={angle:t.x*.56,tick:s.tick,power:s.throttle,boost:s.boost,
+    const data={angle:view.x*.56,tick:s.tick+(this.bloom?this.elapsed*.06:0),power:s.throttle,boost:this.bloom?0:s.boost,
       brake:s.braking,transfer:s.transfer,sway:s.sway,wind:s.wind,motion:this.motion,
       active:s.active,sprinkler:s.sprinkler,pulsed:s.pulsed};
     // Render each car once. Reuse it for a short, inverted wet-salt reflection.
@@ -213,7 +253,7 @@ export class Scene {
       const left=-a.width*.5-48, top=-a.rail-29;
       c.save();c.translate(a.x,a.y);c.rotate(a.angle);c.scale(a.scale,a.scale);
       oval(c,1,19,a.width*.59,12,'#4437485e');
-      if(quality && view.lift(a.z)<2) {
+      if(quality && view.lift(a.z)<2 && !this.bloom) {
         c.save(); c.translate(0,33); c.scale(1,-.58); c.globalAlpha=.23;
         c.drawImage(buffer,left,top,w,h);
         c.restore();
@@ -279,15 +319,16 @@ export class Scene {
       c.translate(-w*.5+sin(clock*.09)*j*6,-h*.5+cos(clock*.11)*j*5);
     }
     this.land.draw(c,view,t,clock,this.quality,this.bloom);
-    this.finish(c,t);
+    this.land.weather(c,view,t,clock,this.quality,this.bloom);
+    if(!this.bloom)this.finish(c,t);
     view.track(c,this.quality);
-    drawBoards(c,view,t,this.art,clock,this.quality);
-    this.emit(t,dt);
+    if(!this.bloom)drawBoards(c,view,t,this.art,clock,this.quality);
+    if(!this.bloom)this.emit(t,dt);
     this.vapor.frame(c,dt);
     this.trains(c,t,this.quality);
     this.debris.frame(c,dt);
-    drawBoards(c,view,t,this.art,clock,this.quality,true);
-    if(s.boost>0 && this.motion) {
+    if(!this.bloom)drawBoards(c,view,t,this.art,clock,this.quality,true);
+    if(s.boost>0 && this.motion && !this.bloom) {
       for(let i=0;i<26;i++) {
         const x=mod(noise(i)*w-clock*(1+noise(i+10)),w+200)-100;
         const y=(i%2?.2:.8)*h+(noise(i*32)-.5)*h*.4;

@@ -18,7 +18,7 @@ export class Track {
     this.w=w; this.h=h; this.motion=motion; this.clock=clock;
     this.portrait=h>w*1.09;
     this.horizon=h*(this.portrait?.42:.431);
-    this.x=t.x;
+    this.x=t.x+(bloom?clock*.0094*motion:0);
     this.bloom=bloom;
     const fraction=this.portrait ? min(.638,.552+n*.024) : clamp(.466+n*.036,.506,.63);
     const target=w*(fraction-.03)*1.43/(26+16.6*n);
@@ -26,6 +26,18 @@ export class Track {
     this.front=w*fraction-(s.speed-82)*motion*.22;
     this.fore=w*(this.portrait?.166:.181);
     this.aft=w*(this.portrait?.5:.816);
+    // Compress the far end of a long consist into the frame on narrow
+    // screens. Let the cab retain room for the brake and switch prompts.
+    const distance=(26+16.9*n)*this.ppu;
+    const span=a=>a*Math.log1p(distance/a);
+    if(span(this.aft)>this.front-18) {
+      let a=w*.18,b=this.aft;
+      for(let i=0;i<10;i++) {
+        const mid=(a+b)*.5;
+        if(span(mid)>this.front-18)b=mid;else a=mid;
+      }
+      this.aft=a;
+    }
     this.base=h*(this.portrait?.629:.706);
     this.junctions=t.forks;
     this.gaps.length=0;this.bends.length=0;

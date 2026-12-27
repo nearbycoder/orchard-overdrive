@@ -1,5 +1,5 @@
 import { PI, TAU, sin, cos, min, max, floor, abs, clamp, lerp, mod, smooth, noise, ink,
-  cream, coral, teal, brass, path, box, line, circle, oval, gradient, halo, sparkle, sprite } from './paint.mjs';
+  cream, coral, teal, brass, path, box, line, circle, oval, gradient, halo, sparkle, sprite, drawTree } from './paint.mjs';
 
 function tile(c, pic, w, h, y, shift, width) {
   for(let x=-mod(shift,w); x < width; x+=w) c.drawImage(pic,x,y,w+1,h);
@@ -28,48 +28,75 @@ function derrick(c,x,y,s,phase,spinning) {
   c.restore();
 }
 
-function houses(c,seed,bloom) {
-  const p=['#c46c47','#e5a06b','#eeb885','#b76754','#eed299','#b48472'];
-  for(let i=0;i<15;i++) {
-    const x=18+i*31;
-    const w=41+noise(seed+i)*40, h=(20+noise(seed+i+28)*41)*(i%7===3?1.65:1);
-    box(c,x,152-h,w,h,p[(seed+i)%6],1,'#844555',1.6);
-    box(c,x+w*.7,152-h,w*.3,h,'#94545c');
-    path(c,[x-6,154-h,x+w*.1,143-h,x+w*.82,143-h,x+w+7,154-h],'#874659');
-    for(let n=0;n<2;n++) box(c,x+6+14*n,158-h,8,10,'#45526a');
-    if(i%3===2) {
-      box(c,x+13,135,12,17,'#374b5a',2);
-      line(c,'#6b4e49',2,x+15,145-h,x+15,124-h);
-      path(c,[x+15,124-h,x+31,128-h,x+15,133-h],'#f9b244');
+function bakeMeadow() {
+  // Keep the overhead painting static in texture space. The rows of fruit
+  // trees and foreground wildflowers move at different rates over it.
+  return sprite(1700,516,c=>{
+    box(c,0,0,1700,516,gradient(c,0,0,0,516,'#b6c966','#c4d359','#8eb84a','#538739','#396d3b'));
+    const palette=['#f7e8a0','#739d48','#859d4a','#38814d','#d3c542','#b8dd68','#b0ad3d','#fff0bf'];
+    for(let j=0;j<4500;j++) {
+      const x=noise(j*21)*1700, y=noise(j+71)*516;
+      const b=noise(j*4.11), d=y/516;
+      c.globalAlpha=.23+noise(j*3.39)*.38;
+      const r=1.9+b*11;
+      oval(c,x,y,r*4,r*(.18+.7*d),palette[(j*19)%8],-.01-d*.15*noise(j));
     }
-    if(bloom && i%2) {
-      line(c,'#704c37',5,x,154,x,117);
-      for(let n=0;n<7;n++) circle(c,x+cos(n*4)*14,119+sin(n*4)*14,14,n%2?'#507440':'#85a549');
-      for(let n=0;n<5;n++) circle(c,x+cos(n*3)*16,114+sin(n*3)*13,3,'#ffb029');
+    for(let j=0;j<5600;j++) {
+      const x=noise(j+410)*1700,y=noise(j+722)*516, d=y/516;
+      const r=noise(j*.51)*15*d;
+      const color=palette[(j*37)%8];
+      c.globalAlpha=.69;
+      line(c,color,1+d*1.85,x,y,x+r*.75,y-r);
+      if(j%7===0) {
+        c.globalAlpha=.92;
+        oval(c,x+r*.75,y-r,1+3*d,1+2*d,j%3?'#fff5c5':'#ffae48',-.1);
+      }
     }
-  }
+    c.globalAlpha=1;
+    // The cutout touches the upper horizon like a distant hedge.
+    c.globalCompositeOperation='destination-in';
+    box(c,0,0,1700,516,gradient(c,0,0,0,32,'#00000000','#000000ff'));
+  });
 }
 
-function tower(c,s) {
+function orchard(c,view,art,clock,bloom,quality) {
+  if(!bloom)return;
+  const {w,h,horizon,x,motion}=view;
+  const r=clock*.001*motion;
+  const distance=x*1.43;
+  const count=quality?3:2;
   c.save();
-  c.translate(85,155);
-  line(c,'#653c46',5,-18,0,-14,-81,15,-81,20,0);
-  line(c,'#754a42',3,-18,-15,15,-66,-16,-66,18,-15);
-  box(c,-24,-110,48,48,'#c75736',4,'#762f37',3);
-  box(c,-24,-93,48,10,'#ffda88');
-  line(c,'#683634',3,-24,-103,23,-103);
-  path(c,[-30,-111,0,-129,30,-111],'#65414d');
+  for(let row=0;row<count;row++) {
+    const k=row/(count-1);
+    const pitch=37+73*k;
+    const offset=distance*(.12+.32*k);
+    const start=floor(offset/pitch);
+    for(let j=start-2;j<start+Math.ceil(w/pitch)+2;j++) {
+      const hash=j*311.64+row*81;
+      const px=j*pitch-offset+noise(hash+12)*pitch*.68;
+      const py=horizon+h*(.018+.125*k)+noise(hash+31)*23;
+      if(k>.53&&px>w*.15&&px<w*.875)continue;
+      const grow=smooth((bloom-noise(hash)*.35-.16*k)*2.36);
+      const size=(45+92*k)*(.61+noise(hash+130)*.72)*grow;
+      if(size<2) continue;
+      c.globalAlpha=.23+.74*k;
+      oval(c,px,py,size*.62,size*.066,'#244d3472');
+      drawTree(c,art,floor(noise(hash+392)*4),px,py,size,sin(r*2+hash)*.022);
+    }
+  }
   c.restore();
 }
 
-function bakeTown(seed,bloom) {
-  return sprite(1064,340,c => {
-    c.scale(2,2);
-    tower(c,seed);
-    houses(c,seed,bloom);
-    box(c,15,152,500,3,'#915b62');
-    box(c,25,156,475,4,'#8841613f');
-  });
+function swallows(c,w,h,time,bloom) {
+  if(!bloom) return;
+  for(let j=0;j<12;j++) {
+    const a=j*.84, x=mod(w*noise(j+132)+time*(18+noise(17+j)*26),w+65)-32;
+    const y=h*(.17+.17*noise(j+37))+sin(time*.83+a)*8;
+    const span=4+noise(j*3)*7.4, beat=sin(time*7.8+a)*span*.58;
+    c.save();c.globalAlpha=bloom*.81;
+    line(c,'#28485d',2,x-span,y-beat,x-span*.5,y-3,x,y,x+span*.5,y-4,x+span,y-beat-1);
+    c.restore();
+  }
 }
 
 function bakePlants(k) {
@@ -108,17 +135,12 @@ function dayPalette(id) {
 export class Scenery {
   constructor(art) {
     this.art=art;
-    this.towns=new Map();
+    this.meadow=bakeMeadow();
     this.plants=Array.from({length:4},(_,i)=>bakePlants(i));
-  }
-  town(seed,bloom) {
-    const k=seed*2+Number(bloom);
-    if(!this.towns.has(k)) this.towns.set(k,bakeTown(seed,bloom));
-    return this.towns.get(k);
   }
   draw(c, view, t, clock, quality, bloom) {
     const {w,h,horizon,front,ppu,motion}=view;
-    const s=t.state, x=t.x, sky=this.art.sky;
+    const s=t.state, x=view.x, sky=this.art.sky;
     const [tint,sun,alpha,grade]=dayPalette(s.stage);
     const region=s.stage===8?s.seed%4:min(s.stage,7-s.stage);
     const u=region*590+(s.stage>=4 && s.stage<8 ? t.length-x : x);
@@ -148,6 +170,7 @@ export class Scenery {
     // Thin horizontal distance mist separates the two horizons.
     box(c,0,horizon-75,w,76,gradient(c,0,horizon-75,0,horizon,'#ffe5ca00','#f1c5a44f'));
     this.dust(c,view,t,a,quality,bloom);
+    swallows(c,w,h,a,bloom);
     const floorH=h-horizon;
     // The baked pan already contains perspective. Move it as one surface
     // so long ridges cannot shear. Glints and shadows have their own depth.
@@ -171,15 +194,37 @@ export class Scenery {
         else if (j%3===0) box(c,px,yy,19+d*25,1.2,'#ffedc993');
       }
     }
+    if(bloom>0) {
+      c.globalAlpha=smooth(bloom*1.3);
+      const growWidth=max(fw,w+990);
+      c.drawImage(this.meadow,-12-(x-t.length)*k*.48,horizon-27,growWidth,floorH+36);
+      c.globalAlpha=1;
+      orchard(c,view,this.art,clock,bloom,quality);
+    }
     // Passing towns move in the intermediate plane and recur on the way back.
-    const marker=s.stage<4?t.length-155:t.length-118;
-    const rel=marker-x;
-    const townX=front+rel*2.78;
-    const townY=horizon+floorH*.103;
-    if(townX>-900 && townX<w+900) {
-      const size=clamp(1.22-rel*.0008,.64,1.4);
-      const pic=this.town(region,!!bloom || s.planted>0);
-      c.drawImage(pic,townX-277*size,townY-159*size,532*size,170*size);
+    const station=s.stage===8?s.seed%5:s.stage<4?s.stage+1:7-s.stage;
+    const rel=t.length-x;
+    const townX=bloom?w*.61-(x-t.length)*.92:front+rel*2.25-w*.088;
+    const townY=horizon+floorH*(bloom?.136:.103);
+    if(townX> -900 && townX<w+900) {
+      const size=clamp(1.08-rel*.0007,.58,1.34);
+      const width=clamp(w*.60,540,1030)*size;
+      const height=width*.296;
+      const src=this.art.stops;
+      const slice=src.height/5;
+      c.save();
+      c.globalAlpha=clamp(1-rel*.00076,.54,1);
+      c.drawImage(src,0,slice*station,src.width,slice,townX-width*.5,townY-height*.9,width,height);
+      if(s.planted || bloom) for(let i=0;i<11;i++) {
+        const px=townX+width*(i*.092-.456);
+        const py=townY+noise(i*332)*9;
+        const sz=(.07+noise(i*32)*.059)*width;
+        if(i===4||i===5||(i===6&&station===2))continue;
+        const growth=bloom?smooth(bloom*2.4-i*.045):1;
+        oval(c,px,py,sz*.39,sz*.073,'#543b4154');
+        if(growth>0)drawTree(c,this.art,(station+i)%4,px,py,sz*growth,sin(i*32+a*2.8)*.024);
+      }
+      c.restore();
     }
     for(let i=-1;i<=3;i++) {
       const loc=floor(x/380)+i;
@@ -197,11 +242,7 @@ export class Scenery {
       box(c,0,0,w,h,gradient(c,0,0,0,h,tint,grade,'#4e225037'));
       c.globalAlpha=1;
     }
-    if (bloom>0) {
-      c.globalAlpha=clamp(bloom,0,1);
-      box(c,0,horizon,w,floorH,gradient(c,0,horizon,0,h,'#81be5900','#75ae5077','#40823dba'));
-      c.globalAlpha=1;
-    }
+
   }
 
   dust(c,view,t,a,quality,bloom) {
@@ -210,11 +251,11 @@ export class Scenery {
     const lead=clamp(t.lead/232,0,1);
     const closeness=1-lead;
     const right=w*(.258+closeness*.37+.12*Number(t.state.stage>=4))+.013*w*sin(a*.7);
-    const scale=clamp(h*.36,220,535)*(1.04+closeness*.31);
+    const scale=clamp(h*.36,220,535)*(1.04+closeness*.31+min(.16,t.squall*.0018));
     c.save();
     c.globalAlpha=1-bloom;
     for(let j=0;j<3;j++) {
-      const width=scale*(1.9+.1*j);
+      const width=max(right+110,scale*(1.93+.1*j));
       const top=horizon-scale*(1-.163*j)+sin(a*.81+j*1.4)*14;
       const px=right-width-(j===0?.054*w:0)+j*25;
       c.drawImage(this.art.dust,px,top,width,scale);
@@ -234,9 +275,41 @@ export class Scenery {
     c.restore();
   }
 
+  weather(c,view,t,clock,quality,bloom) {
+    if(bloom || !view.motion) return;
+    const {w,h,horizon}=view;
+    const gust=clamp((abs(t.state.wind)-18)/78,0,1);
+    const sweep=clamp((t.squall-12)/90,0,1);
+    const close=clamp(1-t.lead/101,0,1);
+    const weight=max(gust,sweep,close);
+    if(weight<.01)return;
+    const v=clock*.001;
+    c.save();
+    const opacity=.12+.45*weight;
+    const dust=sweep>0 || close>0;
+    c.globalAlpha=opacity*.65;
+    const sheet=gradient(c,0,0,w,0,'#d9894aab','#f7cd8058','#ffdeb300');
+    box(c,0,0,w,h,sheet);
+    const count=quality?83:41;
+    for(let j=0;j<count;j++) {
+      const a=noise(j*61.1), b=noise(j+712);
+      const speed=(110+noise(j+9)*250)*v;
+      const x=mod(w*b-speed*2.58,w+213)-40;
+      const y=horizon+(a-.29)*h*.65+sin(v*3.3+j*.27)*18;
+      c.globalAlpha=opacity*(.22+noise(j+19)*.84);
+      const r=1.2+a*2.6;
+      if(j%6===0 || gust>.1) {
+        line(c,j%4?'#fff3cf':'#fffbdc',r*.77,x,y,x+(32+b*88),y-5);
+      } else {
+        oval(c,x,y,1.7*r,r*.64,dust&&j%2?'#97472f':'#ffe087',-.25);
+      }
+    }
+    c.restore();
+  }
+
   foreground(c,view,t,bloom,clock) {
     const {w,h,ppu,motion}=view;
-    const x=t.x,s=t.state;
+    const x=view.x,s=t.state;
     const intensity=clamp((82-t.lead)/82,0,1)*(1-bloom);
     if (intensity>0 || s.stage>=4) {
       const cover=clamp(.045*Number(s.stage>=4)+intensity*.72,0,.89)*(1-bloom);

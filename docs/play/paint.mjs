@@ -52,7 +52,7 @@ export function sprite(w, h, draw) {
 }
 export async function loadArt() {
   const keys = ['balloon','sky','salt','dust','mesas','clouds','locomotive','glasshouse',
-                'tree1','tree2','tree3','tree4','tree5'];
+                'tree1','tree2','tree3','tree4','tree5','stops','garden'];
   const out = {};
   await Promise.all(keys.map(async key => {
     const img = new Image();
@@ -61,6 +61,15 @@ export async function loadArt() {
     out[key] = img;
   }));
   return out;
+}
+
+export function drawTree(c,art,kind,x,y,size,lean=0) {
+  const index=kind%4;
+  c.save();
+  c.translate(x,y);c.rotate(lean);
+  c.drawImage(art.garden,(index%2)*500,floor(index/2)*458,500,458,
+              -size*.5,-size*.916,size,size*.916);
+  c.restore();
 }
 
 export const fruitTint = ['', '#ff8c18', '#d2d62a', '#ffab66', '#b476cc', '#d75769'];

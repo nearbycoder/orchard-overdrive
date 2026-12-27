@@ -23,7 +23,7 @@
 .ticket .bar .eyebrow{color:#ffcf74;margin-bottom:6px}
 .ticket h1{font-size:clamp(1.85rem,4.2vw,2.75rem)}
 .ticket h3{font-size:clamp(1.4rem,2.4vw,1.8rem);margin-bottom:9px}
-.seal{width:51px;rotate:7deg;border:2px solid #efcf88;border-radius:15px}
+.seal{width:51px;height:51px;aspect-ratio:1;rotate:7deg;border:2px solid #efcf88;border-radius:15px}
 .ticket .body{overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#45756b #f6dfae;scrollbar-width:thin;scroll-padding:12px;padding:21px var(--pad);min-height:0;flex:1 1 auto;font-size:clamp(.97rem,1.14vw,1.13rem);background:linear-gradient(105deg,#fff8dc55,#fff6da00 70%),var(--paper)}
 .ticket p:not(:last-child){margin-bottom:.72em}
 .lead{font-size:1.18em;line-height:1.2;color:var(--teal)}
@@ -55,7 +55,7 @@
 .slider span{width:65px}
 .slider output{width:30px;text-align:right}
 .slider input{margin:0;flex:1;min-width:62px;width:44%;accent-color:var(--teal);cursor:pointer}
-.ticket.shed .body{padding:0 var(--pad) 22px}
+.ticket.shed .body{padding:0 var(--pad) 22px;scroll-padding-top:88px}
 .shed-nav{display:flex;align-items:center;position:sticky;top:0;background:var(--paper);z-index:2;padding:16px 4px;margin:0 -4px 15px;gap:10px;border-bottom:2px solid var(--line)}
 .shed-nav button{display:flex;align-items:center;gap:7px;justify-content:center;min-height:44px;flex:0 1 auto;padding:8px 14px}
 .shed-nav .bank{margin-left:auto;background:none;font-size:1.21rem;color:var(--ink);white-space:nowrap;padding:3px 0}
@@ -94,12 +94,21 @@
 .express-grid .trial{width:100%;margin:9px 0}
 .seed-picker{display:flex;gap:8px;align-items:center;margin:18px 0}
 .seed-value{font-size:1.6rem;letter-spacing:.04em;min-width:120px}
+.punch-goal{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 13px;border:1.5px dashed #9f7539;border-radius:9px;background:#f7dea0;font-size:.94em}
+.punch-goal b{display:block;font:var(--caps);font-size:1.03rem;text-transform:uppercase;margin-bottom:4px;color:#77411e;letter-spacing:.03em}
+.punch-goal.punched{background:#e6efc6;border-color:#688133}
+.punch-goal.punched b{color:#2a5738}
+.brief .punch-goal{margin-top:8px}
+.log-item .punch-icon{flex:0 0 auto;transform:rotate(-12deg);color:#7d4421}
+.route-summary{display:flex;gap:10px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
 .scoreline{margin-top:18px}
 .chip{font:var(--caps);font-size:1.11rem}
 .chip.special{background:var(--citrus);color:var(--ink)}
 .result-line{margin-top:12px;color:#4c554d;font-size:.94em}
 .menu-bloom{background:none;flex-direction:column;justify-content:space-between!important;align-items:center}
-.endline{text-align:center;background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);border-radius:15px;padding:12px 32px;margin-top:6vh;rotate:-3deg}
+.endline{text-align:center;background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);border-radius:15px;padding:12px 32px;margin-top:3vh;rotate:-3deg}
+.menu-bloom>.action{margin-bottom:clamp(46px,8vh,75px);align-self:end}
+@media (orientation:portrait){.menu-bloom>.action{align-self:center;margin-bottom:84px}}
 .endline h1{font-size:clamp(2.5rem,6vw,5rem)}
 .endline p{font:var(--caps);text-transform:uppercase;letter-spacing:.12em;font-size:1.12rem;margin-top:7px}
 body[data-mode=arrival] .ticket,body[data-mode=ending] .ticket,body[data-mode=loss] .ticket,body[data-mode=miss] .ticket{max-height:calc(100% - 55px);margin-bottom:48px}
@@ -126,7 +135,7 @@ body[data-mode=arrival] .ticket,body[data-mode=ending] .ticket,body[data-mode=lo
  .engine-chip{display:none}
  .car-tile{padding:4px 0;font-size:clamp(.72rem,2.95vw,.92rem)}
  .car-tile img{margin-bottom:4px}
- .seal{width:41px}
+ .seal{width:41px;height:41px}
  .part,.log-item{gap:10px;padding:10px}
  .log-item[aria-pressed=true]{padding:9px}
  .part em{font-size:.96rem}
