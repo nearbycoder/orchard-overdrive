@@ -22,7 +22,7 @@
 .ticket .bar::after{content:'';position:absolute;bottom:4px;left:0;right:0;border-bottom:1px dashed #ffda87a8}
 .ticket .bar .eyebrow{color:#ffcf74;margin-bottom:6px}
 .ticket h1{font-size:clamp(1.85rem,4.2vw,2.75rem)}
-.ticket h3{font-size:clamp(1.4rem,2.4vw,1.8rem);margin-bottom:9px}
+.ticket h2{font-size:clamp(1.4rem,2.4vw,1.8rem);margin-bottom:9px}
 .seal{width:51px;height:51px;aspect-ratio:1;rotate:7deg;border:2px solid #efcf88;border-radius:15px}
 .ticket .body{overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#45756b #f6dfae;scrollbar-width:thin;scroll-padding:12px;padding:21px var(--pad);min-height:0;flex:1 1 auto;font-size:clamp(.97rem,1.14vw,1.13rem);background:linear-gradient(105deg,#fff8dc55,#fff6da00 70%),var(--paper)}
 .ticket p:not(:last-child){margin-bottom:.72em}
@@ -40,9 +40,9 @@
 .guide-table strong{font:var(--caps);text-transform:uppercase}
 .guide-table kbd{text-align:center;min-height:23px;width:max-content;max-width:100%;justify-self:center}
 .guide-table p{font-size:.93em}
-.guide-end h3,.options h3{margin-top:16px}
+.guide-end h2,.options h2{margin-top:16px}
 .options,.express-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4.5%}
-.options h3:first-child{margin-top:0}
+.options h2:first-child{margin-top:0}
 .options .explain,.slider{font-size:.94em}
 .options .explain{min-height:2.4em}
 .choices,.shed-nav{display:flex;gap:6px;margin-bottom:10px}
@@ -75,7 +75,7 @@
 .traits span,.chip{background:#d4e4b1;color:#1b473a;padding:6px 10px;border-radius:7px;font-size:.9rem;line-height:1.2}
 .brief{padding:16px;background:var(--pale);border-left:6px solid var(--teal);margin-top:19px;border-radius:0 10px 10px 0}
 .brief .eyebrow{margin-bottom:6px}
-.brief h3{margin-bottom:6px}
+.brief h2{margin-bottom:6px}
 .shed .spacer{flex:1}
 .parts,.loggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .part,.log-item{display:flex;text-align:left;align-items:center;gap:13px;padding:12px;background:#fff8e0;border:1.5px solid #ba985c;border-radius:9px;min-height:64px}
@@ -141,7 +141,7 @@ body[data-mode=arrival] .ticket,body[data-mode=ending] .ticket,body[data-mode=lo
  .part em{font-size:.96rem}
  .chip{font-size:1rem;padding:6px 8px}
  .car-feature{gap:11px}
- .car-feature h3{font-size:1.3rem}
+ .car-feature h2{font-size:1.3rem}
  .car-feature img{max-width:32%}
  .ticket .pause-grid .action{padding:10px 6px;font-size:1rem}
 }
@@ -183,7 +183,7 @@ body[data-mode=arrival] .ticket,body[data-mode=ending] .ticket,body[data-mode=lo
  .ticket{--pad:17px;border-radius:14px}
  .ticket .bar{padding-block:9px 12px}
  .ticket h1{font-size:1.6rem}
- .ticket h3{font-size:1.34rem}
+ .ticket h2{font-size:1.34rem}
  .ticket .bar .eyebrow{font-size:.67rem;margin-bottom:3px}
  .ticket .bar .circle,.ticket .tail .circle,.seal{width:36px;height:36px;min-height:36px}
  .ticket .body{padding-block:12px;font-size:.93rem}
@@ -198,3 +198,4 @@ body[data-mode=arrival] .ticket,body[data-mode=ending] .ticket,body[data-mode=lo
  .options,.parts,.loggrid{grid-template-columns:1fr 1fr}
  body[data-mode=arrival] .ticket,body[data-mode=ending] .ticket,body[data-mode=loss] .ticket,body[data-mode=miss] .ticket{max-height:calc(100% - 36px);margin-bottom:36px}
 }
+.ticket .body:focus-visible{outline-offset:-4px}

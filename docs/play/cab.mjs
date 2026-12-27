@@ -9,7 +9,7 @@ function dial() {
     const width=j%4?1.6:3.2, top=j%4?22:28;
     ticks+='<path transform="rotate('+(-119+7*j)+' 80 80)" d="M80 16v'+(top-16)+'" stroke="'+color+'" stroke-width="'+width+'"/>';
   }
-  return `<div class="dial" aria-label="Speedometer">
+  return `<div class="dial" role="group" aria-label="Speedometer">
     <svg viewBox="0 0 160 160" aria-hidden="true" class="dial-face">
       <circle cx="80" cy="80" r="76" fill="#113945" stroke="#102833" stroke-width="7"/>
       <circle cx="80" cy="80" r="73" stroke="#ffde90" stroke-width="4" fill="none"/>
@@ -28,7 +28,7 @@ const controls=[
 
 function control([id,label,key,pad]) {
   return `<button type="button" class="drive-btn ${id}" data-drive="${id}" id="b-${id}"
-   aria-label="${label}" tabindex="-1"><span class="drive-symbol">${icon(id,29)}</span>
+   aria-keyshortcuts="${key}" tabindex="-1"><span class="drive-symbol">${icon(id,29)}</span>
    <span id="text-${id}">${label}</span><kbd class="shortcut" data-pad="${pad}" data-key="${key}">${key}</kbd>
   </button>`;
 }
@@ -43,16 +43,17 @@ export class Cab {
   constructor(root) {
     this.root=root;
     root.innerHTML=`
+      <h1 class="sr-only">Driving controls</h1>
       <div class="hud-row">
         <div class="route-plate hud-plate">
           <div class="route-name"><span id="leg"></span><strong id="dest"></strong><span id="rem"></span></div>
           <div id="rail"><div id="trail"></div><div id="engine-dot"></div></div>
         </div>
         <div class="cargo-plate hud-plate">
-          <span class="gauge-item hearts" aria-label="Hull">${icon('shield',22)} <b id="hull"></b></span>
-          <span class="gauge-item water" aria-label="Water">${icon('hose',20)}<b id="water"></b></span>
-          <span class="gauge-item fruit" aria-label="Fruit">${icon('fruit',22)}<b id="fruit"></b></span>
-          <span class="gauge-item plant" id="plant-stat" aria-label="Planted">${icon('plant',21)}<b id="planted"></b></span>
+          <span class="gauge-item hearts">${icon('shield',22)} <b id="hull" role="img"></b></span>
+          <span class="gauge-item water" role="group" aria-label="Water">${icon('hose',20)}<b id="water"></b></span>
+          <span class="gauge-item fruit" role="group" aria-label="Fruit">${icon('fruit',22)}<b id="fruit"></b></span>
+          <span class="gauge-item plant" id="plant-stat" role="group" aria-label="Planted">${icon('plant',21)}<b id="planted"></b></span>
         </div>
         <div class="dust-plate hud-plate" id="storm">${icon('storm',24)}<div><small id="front">DUST BEHIND</small><b id="lead"></b></div></div>
         <button class="circle ink" id="sound-live" data-action="mute" aria-label="Mute"></button>
@@ -134,7 +135,7 @@ export class Cab {
     if(e.hull.dataset.health!==s.hull+'/'+hullMax) {
       e.hull.dataset.health=s.hull+'/'+hullMax;
       e.hull.innerHTML=Array.from({length:hullMax},(_,i)=>'<i class="'+(i>=s.hull?'lost':'')+'"></i>').join('');
-      e.hull.setAttribute('aria-label',s.hull+' of '+hullMax);
+      e.hull.setAttribute('aria-label','Hull '+s.hull+' of '+hullMax);
     }
     paint(e.water,s.water); paint(e.fruit,s.fruit);paint(e.planted,s.planted+'/'+this.plotCount);
     e.fill.style.width=(s.boost?Math.min(100,s.boost/((s.kit&32)?2.4:1.71)):s.charge)+'%';
@@ -147,8 +148,8 @@ export class Cab {
     power.setAttribute('aria-pressed',String(!!s.throttle));
     paint(e['text-power'],s.throttle?'Coast':'Power');
     paint(e['text-hose'],isPlant?'Plant':catchable?'Catch':s.water?'Water':'Hose');
-    hose.setAttribute('aria-label',isPlant?'Plant with hose':catchable?'Catch rain with hose':s.water?'Water next car with hose':'Hose');
-    power.setAttribute('aria-label',s.throttle?'Coast':'Power');
+    hose.setAttribute('aria-description',isPlant?'Plant with hose':catchable?'Catch rain with hose':s.water?'Water next car with hose':'Hose');
+    lever.setAttribute('aria-description',points?'Throw the switch to select the other line':'Choose a line within 190 m of a fork');
     hose.classList.toggle('ready',!!(isPlant&&!needsSlow || catchable));
     lever.classList.toggle('ready',!!points);
     paint(e['text-switch'],points?(t.high(points.lane)?'Upper':'Lower'):'Switch');
@@ -173,7 +174,7 @@ export class Cab {
         Math.max(0,Math.ceil(points.x-x))+' m');
     } else if(focusPlot) {
       const slow=plot.value && s.speed>plot.value;
-      this.message(a,slow?'warning':'planting',slow?'BRAKE':isPlant?'PLANT NOW':'PLANT AHEAD',
+      this.message(a,slow?'warning':'planting',slow?'BRAKE TO PLANT':isPlant?'PLANT NOW':'PLANT AHEAD',
         slow?plot.value+' km/h max':isPlant?'Use the hose':plot.value?plot.value+' km/h max':'Hose in the ring',dp>42?Math.ceil(dp)+' m':'');
     } else if(focusHazard) {
       const jump=danger.kind===K.JUMP;
@@ -198,6 +199,7 @@ export class Cab {
     if(prefs.hints && s.stage===1 && d0<125 && x<238) hint='Stay under the wind limit to keep the cars steady.';
     if(prefs.hints && s.stage===2 && d0<142 && x<246) hint='A jump needs speed. Tap Power to clear it.';
     if(prefs.hints && s.stage===4 && dp<138) hint='Plant with the hose. The seed tank is separate.';
+    if(prefs.hints && focusPlot && plot.value && s.boost) hint='Brake out of overdrive. Planting needs a slow train.';
     if(s.trial && s.tick<300) hint=TRIALS[s.trial][1];
     // Do not read the metre countdown to screen readers on every frame.
     const live=(a.dataset.id||'').split('|').slice(0,3).join('|')+hint;

@@ -50,6 +50,10 @@ export class Menu {
       dock.setAttribute('aria-hidden','true');
       this.root.querySelector('.bar').append(dock);
     }
+    const textPage=this.root.querySelector('.body');
+    if(textPage&&!textPage.querySelector('button,a,input')) {
+      textPage.tabIndex=0;
+    }
     const el=(focus && this.root.querySelector('[data-action="'+focus+'"]')) ||
       this.root.querySelector('[data-main]') || this.root.querySelector('button');
     if (focus) {
@@ -121,11 +125,11 @@ export class Menu {
       <p>Power stays on until you tap it again or brake. Watch the speed board ahead. Orange means change speed. Green means you’re clear.</p>
       <div class="guide-table">${controls.map(([i,label,key,pad,help])=>`
         <div>${icon(i,23)}<strong>${label}</strong><kbd>${key}</kbd><kbd>${pad}</kbd><p>${help}</p></div>`).join('')}</div>
-      <div class="guide-end"><h3>Read the road</h3>
+      <div class="guide-end"><h2>Read the road</h2>
       <p>Bends, crosswinds and low gates have a maximum speed. Jumps have a minimum. A clean pass within 9 km/h of the number earns a bonus. Switching lines changes what’s ahead.</p>
-      <h3>Feed the orchard</h3><p>Each catch waters a tree and stores rain. Use the hose again away from balloons to water the next car. Within 10 metres of a balloon you score a perfect catch. The blue lamp marks the next tree.</p>
-      <h3>Grow your train</h3><p>Each outward run rescues a tree. Trade your fruit for equipment in the shed. Select two cars to swap their places. A trip home brings new planting boards. Slow to the limit and use the hose in the ring to plant.</p>
-      <h3>Brass tickets</h3><p>Each leg has one optional challenge. Check Pause or the Route tab. Your first punch earns six extra fruit. The first one takes seven balloons on the upper line.</p>
+      <h2>Feed the orchard</h2><p>Each catch waters a tree and stores rain. Use the hose again away from balloons to water the next car. Within 10 metres of a balloon you score a perfect catch. The blue lamp marks the next tree.</p>
+      <h2>Grow your train</h2><p>Each outward run rescues a tree. Trade your fruit for equipment in the shed. Select two cars to swap their places. A trip home brings new planting boards. Brake to cancel overdrive. Get under the speed limit and use the hose in the ring to plant.</p>
+      <h2>Brass tickets</h2><p>Each leg has one optional challenge. Check Pause or the Route tab. Your first punch earns six extra fruit. The first one takes seven balloons on the upper line.</p>
       <p>For an easier drive, choose Sunday in Settings. You can turn on speed, rain and planting assistance separately. Your choices never block a route.</p></div>`,
       footerBack+button('settings','Driving aids','gear'),'wide guide');
   }
@@ -133,26 +137,26 @@ export class Menu {
     const g=this.g,p=g.prefs,s=g.t.state;
     return this.ticket('Settings','Cab controls',`
       <div class="options">
-      <div><h3>Driving</h3>
+      <div><h2>Driving</h2>
         <div class="choices">${words.map((v,i)=>`<button type="button" data-action="difficulty-${i}" aria-pressed="${s.difficulty===i}">${v}</button>`).join('')}</div>
         <p class="explain">${['Slower storm, automatic rain and speed help, reinforced final hull point.','Original storm pace and manual controls.','Faster storm, 13 km/h above the regular pace.'][s.difficulty]}</p>
         ${toggle('aid-0','Speed help',!!(s.assists&1)||s.difficulty===0,'Brake at limits and power over gaps.')}
         ${toggle('aid-1','Rain help',!!(s.assists&2)||s.difficulty===0,'Catch nearby rain balloons.')}
         ${toggle('aid-2','Planting help',!!(s.assists&4),'Release stock when the speed is safe.')}
         ${toggle('hints','Driving tips',p.hints)}
-        <h3>Display</h3>
+        <h2>Display</h2>
         ${g.book.liveries.length>1?
           '<button class="flip" data-action="livery"><span>Engine paint<small>Cycle through your colors.</small></span><b>'+p.livery+'</b></button>':
           '<p class="explain">Punch all eight brass tickets for Bluebell paint. Look for a hidden color in the timetable.</p>'}
         ${toggle('reduced','Reduced motion',p.reduced,'Less sway, spray and shake.')}
         <button class="flip" data-action="performance"><span>Rendering<small>Economy limits drawing to 30 fps.</small></span>
           <b>${({auto:'Auto',full:'Full',low:'Economy'})[p.performance]}</b></button>
-      </div><div><h3>Sound</h3>
+      </div><div><h2>Sound</h2>
         ${toggle('mute','Mute all',p.muted)}
         ${[['master','Master'],['music','Music'],['effects','Effects'],['crew','Crew']].map(([k,v])=>`
         <label class="slider"><span>${v}</span><input data-level="${k}" aria-label="${v} volume" type="range" min="0" max="100" step="5" value="${p[k]}"><output>${p[k]}</output></label>`).join('')}
         ${toggle('captions','Crew captions',p.captions)}
-        <h3>Logbook</h3>
+        <h2>Logbook</h2>
         <p class="explain">${g.book.available?'Progress and settings save in this browser.':'Storage is blocked. Progress lasts until you close this tab.'}</p>
         ${g.book.started?'<button class="text-link" data-action="reset">Clear progress…</button>':''}
       </div>
@@ -170,7 +174,7 @@ export class Menu {
     const badge=s.result===2?'Clean run':'Delivered';
     return this.ticket(head,sub,`
       ${car?`<div class="car-feature"><img src="${this.stock[s.newcomer]}" alt=""><div>
-        <p class="eyebrow">New railcar</p><h3>${car.name}</h3><p>${car.text}</p></div></div>`:''}
+        <p class="eyebrow">New railcar</p><h2>${car.name}</h2><p>${car.text}</p></div></div>`:''}
       ${trial?`<p class="lead">${trial[0]} · ${s.awarded?'Passed':'Try again'}</p>`:''}
       <p class="narrative">${remark}</p>
       <div class="scoreline">${chip(timeOf(s.tick),'clock')}${chip(s.caught+' rain','hose')}
@@ -255,7 +259,7 @@ export class Menu {
     const i=this.district??Math.min(7,s.finished);
     return `<div class="brief">
       <div class="eyebrow">${title(i)}</div>
-      <h3>${LEG[i]}</h3>
+      <h2>${LEG[i]}</h2>
       <p>${BRIEF[i]}</p>
       ${goal(s,i)}
     </div>`;
@@ -267,7 +271,7 @@ export class Menu {
       <div class="loggrid">${LEG.slice(0,8).map((name,i)=>`
     <button data-action="leg-${i}" class="log-item" aria-pressed="${(this.district??Math.min(s.finished,7))===i}" ${i>s.finished?'disabled':''}>
       <b>${i+1}</b><span>${name}<small>${i?STOPS[i-1]:BEGIN} → ${STOPS[i]}</small></span>
-      ${punched(s,i)?'<span class="punch-icon" aria-label="Brass ticket">'+icon('ticket',21)+'</span>':''}
+      ${punched(s,i)?'<span class="punch-icon" role="img" aria-label="Brass ticket">'+icon('ticket',21)+'</span>':''}
       ${icon(s.medals&(1<<i)?'star':i<s.finished?'check':i===s.finished?'next':'lock',20)}</button>`).join('')}</div>
       ${this.brief()}`;
   }
@@ -278,7 +282,7 @@ export class Menu {
     return `<div class="express-grid">
       <div>
         <p class="eyebrow">Four forks · 2,220 metres</p>
-        <h3>Seed Express</h3>
+        <h2>Seed Express</h2>
         <div class="seed-picker">
           ${roundButton('seed-down','minus','Previous seed')}
           <button class="seed-value" data-action="shuffle" title="Random seed">${icon('dice',23)} ${String(this.seed).padStart(4,'0')}</button>

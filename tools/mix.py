@@ -106,6 +106,8 @@ def foley():
     ]
     for tag,name,start,end,lu in cuts:
         a=level(soften(take(name,start,end,True)),lu)
+        if tag in ['whistle','stamp','bell']:
+            mp3(tag,a,44100,100)
         sheet[tag]=[round(offset/RATE,4),round(len(a)/RATE,4)]
         pieces.extend([a,np.zeros(round(RATE*.16))])
         offset+=len(a)+len(pieces[-1])

@@ -38,6 +38,13 @@ class Site(SimpleHTTPRequestHandler):
                 return str(target)
         return str(root / "_absent_")
 
+    def copyfile(self, source, outputfile):
+        try:
+            super().copyfile(source, outputfile)
+        except (ConnectionResetError, BrokenPipeError):
+            # A video dialog may close while the browser is still buffering.
+            pass
+
     def log_message(self, *args):
         pass
 
@@ -140,7 +147,7 @@ class Player:
             cap = re.search(r"(\d+)(?: MAX| km/h max)", cue)
             distance = re.search(r"(\d+) m$", cue)
             slow = cap and (not distance or int(distance[1]) <= 58)
-            if slow and speed > int(cap[1]) - 2 and hud["gear"] != "OVERDRIVE":
+            if slow and speed > int(cap[1]) - 2 and (hud["gear"] != "OVERDRIVE" or "PLANT" in cue):
                 if not braking:
                     p.keyboard.down("s")
                     inputs += 1

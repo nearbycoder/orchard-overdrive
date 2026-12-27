@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Orchard Overdrive · Salt Flats Railway</title>
+  <meta name="description" content="Drive the last orchard train. Catch rain balloons, clear broken bridges and outrun the dust. A free, open-source browser game by nearbycoder.">
+  <meta name="theme-color" content="#fff2ce">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Orchard Overdrive">
+  <meta property="og:description" content="A runaway dust front. Five glasshouse cars. One last train across the salt.">
+  <meta property="og:image" content="https://nearbycoder.github.io/orchard-overdrive/media/cover.webp">
+  <meta property="og:image:alt" content="A coral locomotive hauls a train full of fruit trees across shining salt.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/signal.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/condensed.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/station.css">
+  <script type="module" src="assets/station.mjs"></script>
+</head>
+<body id="top">
+  <a href="#timetable" class="skip">Skip to timetable</a>
+  <header class="mast">
+    <nav class="container" aria-label="Main">
+      <div class="railway">
+        <button class="emblem" id="whistle" type="button" title="Blow the whistle" aria-label="Blow the whistle">
+          <img src="assets/wing.svg" width="160" height="92" alt="">
+        </button>
+        <a href="#top">Salt Flats Railway</a>
+      </div>
+      <div class="links">
+        <a href="#timetable">Timetable</a>
+        <a href="#orchard"><span class="full-name">Seed </span>catalogue</a>
+        <a href="#controls">Controls</a>
+      </div>
+      <a class="repository" href="https://github.com/nearbycoder/orchard-overdrive"><i data-icon="source"></i>Source</a>
+    </nav>
+  </header>
+  <main>
+    <section class="poster" aria-labelledby="name">
+      <picture>
+        <source media="(max-width: 650px) and (orientation: portrait)" srcset="assets/portrait.webp">
+        <img class="hero-art" src="media/cover.webp" fetchpriority="high" width="1672" height="941" alt="A scarlet engine races across a mirror-bright salt flat. A dust cloud rises behind its glasshouse cars.">
+      </picture>
+      <div class="container broad">
+        <div class="hero-copy">
+          <h1 id="name"><img alt="Orchard Overdrive" src="assets/wordmark.svg" width="790" height="340"></h1>
+          <div class="cta">
+            <a class="action hot big" href="play/"><i data-icon="play"></i>Play free</a>
+            <a class="action big trailer" id="watch" href="media/trailer-720.mp4" aria-haspopup="dialog"><span class="round-play" aria-hidden="true"></span>Watch trailer</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pitch grain" aria-label="The journey">
+      <div class="container">
+        <div class="pitch-main">
+          <h2>Outrun the dust.<br>Keep the orchard alive.</h2>
+          <p>You’re driving the last train across the salt flats. Take a bend too fast and the glass shakes loose. Take it too slow and the dust catches up. Somewhere in between, you’ve got five hungry trees to feed.</p>
+        </div>
+        <button class="crew-line" id="nell" type="button" aria-description="Play or stop this line" title="Hear Nell">
+          <i data-icon="sound"></i><span>“Hang on to your fruit!”<small>Nell · Engineer</small></span>
+        </button>
+      </div>
+    </section>
+    <section class="paper route section" id="timetable" aria-labelledby="route-heading">
+      <div class="container">
+        <div class="kicker"><span>Salt Flats Railway</span><span>Passenger timetable</span></div>
+        <div class="spread">
+          <div class="schedule">
+            <h2 id="route-heading">All aboard.</h2>
+            <p>Eight short crossings, out and back. Pick a stop for a look down the line.</p>
+            <div class="board" id="stops" role="group" aria-label="Choose a screenshot">
+              <button type="button" data-stop="0" aria-pressed="true"><b>01</b><span>Needle Wells</span><em>1,160 m</em></button>
+              <button type="button" data-stop="1" aria-pressed="false"><b>02</b><span>Bellwater</span><em>1,440 m</em></button>
+              <button type="button" data-stop="2" aria-pressed="false"><b>03</b><span>Sunspoke</span><em>1,660 m</em></button>
+              <button type="button" data-stop="3" aria-pressed="false"><b>04</b><span>Crown Nursery</span><em>1,930 m</em></button>
+              <button type="button" data-stop="4" aria-pressed="false"><b>05–08</b><span>Homeward</span><em>6,190 m</em></button>
+            </div>
+          </div>
+          <figure class="photograph">
+            <button class="photo" type="button" id="enlarge" aria-label="Enlarge gameplay screenshot" aria-haspopup="dialog">
+              <img id="shot" src="media/needle-wells.webp" alt="Overdrive on the white salt flats. The switch is set for the upper line." width="1280" height="720" loading="lazy">
+              <i data-icon="full"></i>
+            </button>
+            <figcaption>
+              <div aria-live="polite" id="legend"><h3>Seven drops</h3><p>Take the upper line and catch all seven rain balloons for your first brass ticket.</p></div>
+              <div class="directions"><button class="circle" data-step="-1" aria-label="Previous stop"><i data-icon="back"></i></button><button class="circle ink" data-step="1" aria-label="Next stop"><i data-icon="next"></i></button></div>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalogue grain section" id="orchard" aria-labelledby="catalogue-heading">
+      <div class="container">
+        <div class="kicker"><span>Orchard division</span><span>Seed catalogue · Five varieties</span></div>
+        <div class="catalogue-intro">
+          <h2 id="catalogue-heading">Meet your cargo.</h2>
+          <p>Every rescued tree grows into a working railcar. Select a fruit to see what it does, then couple cars in the shed to try out a combination.</p>
+        </div>
+        <div class="specimens" role="group" aria-label="Fruit varieties">
+          <button type="button" data-fruit="1" aria-pressed="true"><span class="plate"></span><span>Orange</span></button>
+          <button type="button" data-fruit="2" aria-pressed="false"><span class="plate"></span><span>Pear</span></button>
+          <button type="button" data-fruit="3" aria-pressed="false"><span class="plate"></span><span>Apricot</span></button>
+          <button type="button" data-fruit="4" aria-pressed="false"><span class="plate"></span><span>Plum</span></button>
+          <button type="button" data-fruit="5" aria-pressed="false"><span class="plate"></span><span>Fig</span></button>
+        </div>
+        <div class="bill">
+          <div class="entry">
+            <img alt="" id="car" width="300" height="250" src="assets/cars/1.webp" loading="lazy">
+            <div aria-live="polite" id="variety">
+              <p class="eyebrow">Car 01 · Chalk Bend</p>
+              <h3>Orange boiler</h3>
+              <p>Each drink adds 7 extra pressure. Couple to Pear for double fruit on this car.</p>
+            </div>
+          </div>
+          <div class="stub">
+            <div class="stub-head">
+              <span class="eyebrow">Conductor’s secret</span>
+              <span class="holes" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
+            <p id="riddle" role="status">Punch three fruits in order. First the dew maker, then the flywheel, then the beekeeper.</p>
+            <a href="play/?ticket=sunbird" id="reward" class="action hot" hidden><i data-icon="ticket"></i>Fit Sunbird paint</a>
+          </div>
+        </div>
+        <p class="rail-note">Spend your harvest on ten upgrades, from a clockwork drip that waters the next car to a horn that can save the glass.</p>
+      </div>
+    </section>
+
+    <section id="controls" class="paper controls section" aria-labelledby="controls-heading">
+      <div class="container">
+        <div class="kicker"><span>Driver’s handbook</span><span>Engine no. 07</span></div>
+        <div class="manual">
+          <div class="tips">
+            <h2 id="controls-heading">Take the throttle.</h2>
+            <p>Watch the speed boards. Stay under the limit for bends, wind and gates. Get above the minimum for jumps. Come within 9 km/h on the safe side to earn a close shave.</p>
+            <p>For a gentler trip, try Sunday mode or turn on automatic speed, rain and planting help separately. Adjust captions, motion, rendering and volume in Settings.</p>
+            <a href="play/" class="action hot big"><i data-icon="play"></i>Play free</a>
+            <p class="small">No download or sign-in. Your progress saves in this browser when local storage is available.</p>
+          </div>
+          <div class="manual-page">
+            <div class="selector" role="group" aria-label="Control scheme">
+              <button type="button" data-scheme="1" aria-pressed="true">Keyboard</button>
+              <button type="button" data-scheme="0" aria-pressed="false">Touch / mouse</button>
+              <button type="button" data-scheme="2" aria-pressed="false">Gamepad</button>
+            </div>
+            <div id="guide" aria-live="polite"></div>
+            <noscript>W toggles power. Hold S to brake. Use Space for the hose, X to switch, Shift to boost and Esc to pause. The full game needs JavaScript.</noscript>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="endband" aria-label="After the last stop">
+      <div class="container">
+        <div>
+          <p class="eyebrow">After the last stop</p>
+          <h2>One more lap?</h2>
+          <p>Take your finished train into Seed Express. Pick a four-digit course, beat your own time or earn the four special-service stamps.</p>
+        </div>
+        <img class="dome" src="assets/nursery.webp" alt="" width="832" height="246" loading="lazy">
+      </div>
+    </section>
+  </main>
+  <footer class="grain">
+    <div class="container">
+      <div class="credit">
+        <img src="assets/wing.svg" alt="" width="104" height="60">
+        <div><h3>Orchard Overdrive</h3><p>By nearbycoder · Made with <a href="https://blood-lang.org/">Blood</a></p></div>
+      </div>
+      <div class="licenses">
+        <a href="https://github.com/nearbycoder/orchard-overdrive">Source code</a>
+        <a href="https://github.com/nearbycoder/orchard-overdrive/blob/main/LICENSE">MIT</a>
+        <a href="https://github.com/nearbycoder/orchard-overdrive#licenses">Media &amp; credits</a>
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+      </div>
+      <a class="action gold" href="https://buymeacoffee.com/nearbycoder"><i data-icon="coffee"></i>Buy me a coffee</a>
+    </div>
+  </footer>
+  <dialog id="cinema" aria-label="Orchard Overdrive gameplay trailer">
+    <div class="dialog-bar">
+      <h2>Orchard Overdrive</h2>
+      <button class="circle" type="button" data-dismiss aria-label="Close trailer"><i data-icon="close"></i></button>
+    </div>
+    <video controls playsinline preload="none" width="1280" height="720" poster="media/cover.webp" id="film">
+      <source src="media/trailer-720.mp4" type="video/mp4">
+      <track kind="captions" srclang="en" src="media/trailer.vtt" label="English" default>
+      <a href="media/trailer-720.mp4">Download the 720p trailer</a>
+    </video>
+    <details>
+      <summary>Read the transcript</summary>
+      <p>The last train across the salt is running late. On account of the pears.</p>
+      <p>There’s a wall of dust on your heels. Throw the switch. Ride the bend. And catch a little rain for the orchard on board.</p>
+      <p>But who’s waiting for all that fruit? Take a deep breath, engineer. We’re going back through the storm.</p>
+      <p>Orchard Overdrive. Every tree has a ticket home.</p>
+    </details>
+  </dialog>
+  <dialog id="gallery" aria-label="Gameplay screenshots">
+    <div class="dialog-bar">
+      <h2 id="gallery-title" aria-live="polite">Needle Wells</h2>
+      <div class="directions">
+        <button class="circle" data-step="-1" aria-label="Previous stop"><i data-icon="back"></i></button>
+        <button class="circle" data-step="1" aria-label="Next stop"><i data-icon="next"></i></button>
+        <button class="circle" type="button" data-dismiss aria-label="Close gallery"><i data-icon="close"></i></button>
+      </div>
+    </div>
+    <img id="large" alt="" width="1280" height="720">
+  </dialog>
+  <div class="sr-only" role="status" id="audio-status"></div>
+</body>
+</html>
