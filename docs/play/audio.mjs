@@ -19,6 +19,8 @@ export class SoundDeck {
     this.scene='title';
     this.current='';
     this.nextCrew=0;
+    this.generation=0;
+    this.crewWait=0;
   }
   static async load(caption) {
     const res=await fetch(source('clips.json'));
@@ -84,6 +86,8 @@ export class SoundDeck {
   goto(scene,stage=0) {
     // Let an arrival conversation continue while the player fits the car.
     if(scene==='shed' && this.scene==='shed') return;
+    this.generation++;
+    this.crewWait=0;
     this.scene=scene;
     this.stage=stage;
     this.queue.length=0;
@@ -124,18 +128,25 @@ export class SoundDeck {
   }
   effect(key,vol=1,pitch=1) {
     if(!this.active || this.paused || this.prefs.muted) return;
-    this.play('foley',key,vol,pitch);
+    // On the very first input the browser has only just created the mixer.
+    // Allow the departure whistle to load, but never play stale collisions.
+    if(key==='whistle'&&!this.buffers.has('foley')) {
+      const trip=this.generation,start=this.ctx.currentTime;
+      this.load('foley').then(buffer=>{
+        if(buffer&&trip===this.generation&&!this.paused&&!this.prefs.muted&&
+           this.ctx.currentTime-start<1.5) this.play('foley',key,vol,pitch);
+      });
+    } else this.play('foley',key,vol,pitch);
   }
-  play(bank,key,vol,pitch=1,skip=0) {
+  play(bank,key,vol,pitch=1) {
     const buffer=this.buffers.get(bank);
-    if(!buffer || !this.sheet[key] || !this.active) return;
+    if(!buffer || !this.sheet[key] || !this.active || this.ctx.state!=='running') return;
     const [start,dur]=this.sheet[key];
-    if(skip>=dur) return;
     const s=this.ctx.createBufferSource(),g=this.ctx.createGain();
     s.buffer=buffer;s.playbackRate.value=pitch;
     g.gain.value=vol;
     s.connect(g).connect(this.gains[bank==='crew'?'crew':'effects']);
-    s.start(0,start+skip,dur-skip);
+    s.start(0,start,dur);
     s.onended=()=>{s.disconnect();g.disconnect();};
     return s;
   }
@@ -151,21 +162,17 @@ export class SoundDeck {
       this.speech-=dt;
       if(this.speech<=0) this.caption(null);
     }
-    if(this.queue.length && this.speech<=0) {
+    // Start the first line and its caption together with the complete first
+    // syllable. A slow or blocked download must not hold up the game.
+    const waiting=this.active && !this.prefs.muted && this.prefs.crew>0 &&
+      this.loads.has('crew') && this.crewWait<1.5;
+    if(this.queue.length && this.speech<=0 && waiting) this.crewWait+=dt;
+    else if(this.queue.length && this.speech<=0) {
       const key=this.queue.shift(), [,duration,who,line]=this.sheet[key];
       this.speech=duration+.16;
       this.nextCrew=duration+3.6;
       this.caption({who,line});
-      if(this.active) {
-        if(this.buffers.has('crew')) this.voice=this.play('crew',key,1);
-        else {
-          const scene=this.scene;
-          this.load('crew').then(()=>{
-            const skip=duration+.16-this.speech;
-            if(this.scene===scene && skip<.32 && skip>=0) this.voice=this.play('crew',key,1,1,Math.max(0,skip-.1));
-          });
-        }
-      }
+      if(this.active && this.buffers.has('crew')) this.voice=this.play('crew',key,1);
     }
     if(!this.active || this.paused) return;
     const music=this.loops.get(this.current);

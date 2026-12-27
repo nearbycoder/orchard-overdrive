@@ -214,7 +214,7 @@ priv fn chalk_back(i: i32) -> Post {
     }
 }
 
-// Seeded expresses each have four junctions. Every six-post cell has a
+// Seeded expresses each have four junctions. Every seven-post cell has a
 // guaranteed clear braking distance and the same entry/exit safety margin.
 priv fn express(i: i32, seed: i32) -> Post {
     if i < 0 || i >= 28 { return Post.default() }

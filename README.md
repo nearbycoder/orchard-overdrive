@@ -16,6 +16,12 @@ Eight short crossings cover 12.38 km, out and back. Work up to a five-car orchar
 
 ![Throwing a switch on the way to Needle Wells.](docs/media/needle-wells.webp)
 
+## After the last delivery
+
+Try [Seed Express 1706](https://nearbycoder.github.io/orchard-overdrive/play/?seed=1706) under a full moon. After the story, sharing a seed number is enough to race the same course. The blue diamond follows your best run on the progress bar. A negative split means you’re ahead. See how much time you can save by moving the Apricot flywheel or by carrying a boost through the next gate.
+
+![Catching a balloon over a gap on the moonlit express.](docs/media/moonrise.webp)
+
 ## Controls
 
 | Action | Keyboard | Standard gamepad | Mouse or touch |
@@ -57,6 +63,7 @@ Use the [Blood 0.0.24 release](https://github.com/anomalyco/blood/releases/tag/v
 ```sh
 bash tools/build.sh
 node tests/journey.mjs
+node tests/pace.mjs
 ```
 
 The build checks, tests and lints the package, compiles the release library and regenerates the field layout. To exercise the browser paths with a local Chromium installation managed by Playwright, use a Python virtual environment.
@@ -68,6 +75,7 @@ python -m pip install playwright
 python -m playwright install chromium
 python tests/site.py --full
 python tests/controls.py
+python tests/sound.py
 python tests/browser.py --postgame
 ```
 

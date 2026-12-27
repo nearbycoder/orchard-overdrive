@@ -68,7 +68,7 @@ export const TRIALS=[
   ['Sun Medal','Finish in 63 seconds or less without a hit.'],
 ];
 // Only the appearance of the sky depends on these names. Route selection,
-// speed, storm behaviour and all records are simulated in Blood.
+// speed, storm behaviour and the official finish tick are simulated in Blood.
 export const LIGHTS=['High sun','Sundown','Moonrise','First light'];
 export const lightFor=(seed,service=0)=>service?[0,3,2,1,0][service]:seed%4;
 export const FORKS=[

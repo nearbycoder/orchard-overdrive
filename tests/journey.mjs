@@ -21,15 +21,16 @@ function drive(t, lane, omit = false) {
   if (points && points.x - x < 143 && t.high(points.lane) !== !!((lane >> (points.lane - 1)) & 1)) keys |= I.SWITCH;
   const hazard = plot?.value && (!danger || plot.x < danger.x) ? plot : danger;
   const slowing = hazard && hazard.kind !== K.JUMP && hazard.x - x < (hazard.kind === K.PLANT ? 68 : 49);
-  if (slowing) {
+  const sprint = s.difficulty === 2 && s.trial === 3;
+  if (slowing && !sprint) {
     if (s.speed > hazard.value - 3) keys |= I.BRAKE;
     else if (s.throttle) keys |= I.POWER;
   } else if (!s.throttle) keys |= I.POWER;
   if (rain && Math.abs(rain.x - x) <= 6 && !s.hose) keys |= I.HOSE;
   if (s.stage===5 && s.water>1 && !s.hose && !rain && !plot) keys |= I.HOSE;
   if (plot && !omit && Math.abs(plot.x - x) < 8 && (!plot.value || s.speed <= plot.value)) keys |= I.HOSE;
-  const safeBoost = s.stage===4 && !slowing || (!danger && !plot);
-  if (s.charge === 100 && !s.boost && safeBoost && s.trial!==2 && s.stage!==7) keys |= I.BOOST;
+  const safeBoost = sprint || s.stage===4 && !slowing || (!danger && !plot);
+  if (s.charge === 100 && !s.boost && safeBoost && s.trial!==2 && (s.stage!==7 || s.difficulty===2)) keys |= I.BOOST;
   return keys;
 }
 
@@ -225,4 +226,51 @@ for (let i=0; i<8; i++) {
   guided.shed();
 }
 assert.equal(guided.state.gardens,8);
+
+// Distinguish being overtaken from breaking the glass. Both losses have a
+// retry, with no free deliveries or repeated harvest charged to the account.
+const stalled=new Train(bytes);
+assert(stalled.start(0));
+while(stalled.state.status===MODE.DRIVE&&stalled.state.tick<6000) stalled.step(I.BRAKE);
+assert.equal(stalled.state.status,MODE.DUST);
+stalled.retry();
+assert.equal(stalled.state.tick,0);
+assert.equal(stalled.state.bank,0);
+for(let i=0;i<2;i++) {
+  if(i) assert(stalled.start(i));
+  stalled.step(I.POWER);
+  while(stalled.state.status===MODE.DRIVE&&stalled.state.tick<6000) stalled.step(0);
+  assert.equal(stalled.state.status,i?MODE.BROKEN:MODE.ARRIVE);
+  if(!i) stalled.shed();
+}
+const balance=stalled.state.bank;
+stalled.retry();
+assert.equal(stalled.state.bank,balance);
+assert.equal(stalled.state.finished,1);
+assert.equal(stalled.state.hull,4);
+
+// Even the fastest storm and special tickets have a route from a fresh
+// profile. On Dust Devil, choose ramps and boost through the speed boards.
+const red=new Train(bytes);
+red.help(2,0);
+for (const [i,lane] of [1,2,2,7,2,3,2,0].entries()) {
+  assert(red.start(i));
+  const m=leg(red,lane);
+  assert.equal(red.state.status,MODE.ARRIVE,'Redline approach '+(i+1));
+  assert.equal(red.state.hits,0);
+  if(i===7) console.log('Redline finale minimum lead',Math.floor(m.slowest),'metres');
+  red.shed();
+  for(const part of [0,1,2,3,5,6,4,7,8,9]) red.buy(part);
+}
+assert.equal(red.state.gardens,8);
+for(let trial=1;trial<=4;trial++) {
+  assert(red.service(trial));
+  const lane=red.forks.reduce((n,p)=>n+(p.value===3?1<<(p.lane-1):0),0);
+  leg(red,lane);
+  assert.equal(red.state.status,MODE.ARRIVE,'Redline service '+trial);
+  assert.equal(red.state.awarded,1);
+  red.shed();
+}
+assert.equal(red.state.stamps&15,15);
+console.log('Storm and damage retries, Redline campaign and all four Redline services passed.');
 console.log('Eight legs, eight punches, all upgrades, express seeds, four specials and four fittings, delivery loop, saves and guided runs passed.');

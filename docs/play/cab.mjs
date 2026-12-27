@@ -40,14 +40,15 @@ const byId=id=>document.getElementById(id);
 const visible=(el,val)=>{ if (el.hidden===!!val) el.hidden=!val; };
 
 export class Cab {
-  constructor(root) {
+  constructor(root,pace) {
     this.root=root;
+    this.pace=pace;
     root.innerHTML=`
       <h1 class="sr-only">Driving controls</h1>
       <div class="hud-row">
         <div class="route-plate hud-plate">
           <div class="route-name"><span id="leg"></span><strong id="dest"></strong><span id="rem"></span></div>
-          <div id="rail"><div id="trail"></div><div id="engine-dot"></div></div>
+          <div id="rail"><div id="trail"></div><div id="best-dot" hidden></div><div id="engine-dot"></div></div>
         </div>
         <div class="cargo-plate hud-plate">
           <span class="gauge-item hearts">${icon('shield',22)} <b id="hull" role="img"></b></span>
@@ -69,7 +70,9 @@ export class Cab {
         <div class="implements">${controls.slice(2).map(control).join('')}</div>
       </div>
       <div class="press-meter" id="meter"><span id="fill"></span><strong id="pressure"></strong></div>
-      <div id="runtime"></div>`;
+      <div id="runtime" role="group" aria-label="Express time">
+        <span id="timer"></span><span id="gap" hidden aria-description="Time against your best in seconds. Negative means ahead."></span>
+      </div>`;
     this.els={};
     for(const el of root.querySelectorAll('[id]')) this.els[el.id]=el;
     this.last='';
@@ -156,8 +159,17 @@ export class Cab {
     e['b-boost'].classList.toggle('ready',s.charge===100||!!s.boost);
     e['b-brake'].classList.toggle('latched',s.braking>0);
     e.meter.classList.toggle('ready',s.charge===100);
-    paint(e.runtime,s.stage===8?timeOf(s.tick):'');
+    paint(e.timer,s.stage===8?timeOf(s.tick):'');
     visible(e.runtime,s.stage===8);
+    const comparison=s.stage===8&&this.pace.compare(t);
+    visible(e['best-dot'],comparison);
+    visible(e.gap,comparison&&comparison.ready);
+    if(comparison) {
+      e['best-dot'].style.left=(100*comparison.fraction)+'%';
+      const ticks=comparison.delta;
+      paint(e.gap,(ticks>0?'+':ticks<0?'−':'±')+(Math.abs(ticks)/60).toFixed(2));
+      e.gap.classList.toggle('ahead',ticks<=0);
+    }
 
     const d0=danger?danger.x-x:Infinity;
     const dp=plot?plot.x-x:Infinity;

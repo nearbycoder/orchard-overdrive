@@ -77,17 +77,17 @@ def details(p,name,output,mobile):
     p.wait_for_selector('#nell.playing')
     p.wait_for_selector('#nell.playing',state='detached',timeout=4500)
     assert 'Hang on to your fruit!' in p.locator('#audio-status').text_content()
-    for i,img in enumerate(('needle-wells','bellwater','sunspoke','crown-nursery','homeward')):
+    for i,img in enumerate(('needle-wells','bellwater','sunspoke','crown-nursery','homeward','moonrise')):
         press(f'[data-stop="{i}"]')
         assert img in p.locator('#shot').get_attribute('src')
         p.locator('#shot').evaluate('img=>img.decode()')
     press('#enlarge')
     p.wait_for_selector('#gallery[open]')
-    assert p.locator('#gallery-title').inner_text()=='Homeward'
+    assert p.locator('#gallery-title').inner_text()=='Seed Express'
     p.keyboard.press('ArrowRight')
     assert p.locator('#gallery-title').inner_text()=='Needle Wells'
     press('#gallery [data-step="-1"]')
-    assert p.locator('#gallery-title').inner_text()=='Homeward'
+    assert p.locator('#gallery-title').inner_text()=='Seed Express'
     p.keyboard.press('Escape')
     for i,key in [(1,'Space'),(2,'RT'),(0,'Hold Brake')]:
         press(f'[data-scheme="{i}"]')

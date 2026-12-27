@@ -97,6 +97,9 @@ const pictures = [
   ['homeward','Back through the storm',
     'Look for green rings on the way home. The same hose that caught the rain can put down roots.',
     'A new fruit tree sprouts next to the returning five-car train in the evening light.'],
+  ['moonrise','The night express',
+    'After the story, try seed 1706 under a full moon. Race your best time by keeping ahead of the blue diamond.',
+    'The orchard train jumps a gap at 161 km/h as the hose snatches rain under a full moon.'],
 ];
 let stop = 0;
 const rows = all('[data-stop]');

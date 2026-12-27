@@ -11,6 +11,7 @@ The release is a static site. [The timetable](../docs/index.html) and [the cab](
 - [engine.blood](../simulation/engine.blood) handles progression, car order, harvest rewards, all purchases, the story punches, the four special services and their fittings. The four outward stops each add a car. On the return, the train plants one, two, two and three gardens in succession. Replaying a leg cannot add the same gardens or car twice.
 - [verify.blood](../simulation/verify.blood) checks the version, bounds, car permutation and fitting eligibility before accepting a saved engine. The host keeps a second checkpoint. Progress is local to the browser and site origin. The seed catalogue remembers its own solved punch card.
 - [train.mjs](../docs/play/train.mjs) is the Wasm bridge. [game.mjs](../docs/play/game.mjs) accumulates time, translates engine signals into effects and handles transitions. [input.mjs](../docs/play/input.mjs) maps pointer IDs, keyboard actions and standard gamepad buttons into the same bit field.
+- [pace.mjs](../docs/play/pace.mjs) records the Blood tick at each 30 m crossing on the express. The blue diamond interpolates between those points on a repeat trip. The comparison beside the clock is the difference in seconds at the train’s current distance. Seed times and special service times are kept separately. To bound save size, the game retains the 32 most recently set personal bests in this detailed form. The finish times for older courses remain available.
 
 ### In the shed
 
@@ -53,6 +54,8 @@ The starting point was an original wordless railway poster made with OpenAI’s 
 The [locomotive](../art/locomotive.svg) and [glasshouse](../art/glasshouse.svg) are separate drawings. [paint.py](../tools/paint.py) and [scenery.py](../tools/scenery.py) lay down strokes, salt polygons, trees, pigments, stations and engine liveries. [catalogue.py](../tools/catalogue.py) draws the five botanical plates. [specimens.py](../tools/specimens.py) photographs the working car renderer for the site.
 
 At runtime, each axle pair samples the rail or jump profile. Every car has its own position, pitch and depth. Crank pins, rods, brake glow, flywheels, water, fluttering flags, fruit and the hose are animated separately. A short inverted reflection shares the vehicle render. Cloud, mesa, town, pan and foreground layers move at different rates. The moonlit express adds a headlamp, stars and a broken reflection. The final meadow, birds and blossoming trees grow over the same salt flat.
+
+The six timetable images are actual 1280 × 720 browser captures from the campaign and Seed Express. The [night photograph](../docs/media/moonrise.webp) shows seed 1706 about 325 m from departure. The cab clock, rain pickup, hose arc, jump and crew caption are part of that game frame.
 
 To recreate the illustrations, use Python with Pillow, NumPy, SciPy, CairoSVG and a local Cairo library. Run the following from the repository root. The last step also needs Playwright Chromium.
 

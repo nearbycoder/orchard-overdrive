@@ -177,6 +177,10 @@ class Player:
                 inputs += 1
             if leg>8 and 1895<remaining<2130 and ("JUMP" in cue or hud["hose"]):
                 self.snap(f"express{leg}-action")
+            if leg==9:
+                for marker in [140,282,314,470,733,1042,1410,1887,1932,2060]:
+                    if marker<=2220-remaining<marker+18:
+                        self.snap(f"moon-{marker}")
             if leg>8 and 40<remaining<112:
                 self.snap(f"express{leg}-finish")
             if 0 < leg < 9:
@@ -319,6 +323,12 @@ class Player:
         end=saved(p)
         assert end["stamps"] & 15==15
         assert end["kit"]==16383
+        data=p.evaluate("(key)=>JSON.parse(localStorage.getItem(key))", STORE)
+        assert set(data["records"])=={"1706","s1","s2","s3","s4"}
+        assert len(data["pace"]["traces"])==5
+        for run in data["pace"]["traces"]:
+            assert len(run["times"])==74
+            assert data["records"][run["name"]]==run["times"][-1]
         self.checkpoint("all-parts")
         self.snap("all-services")
         self.action("tab-cars")

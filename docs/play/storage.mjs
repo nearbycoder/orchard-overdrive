@@ -1,3 +1,5 @@
+import { Pace } from './pace.mjs';
+
 const KEY='nearbycoder.orchard-overdrive.v4';
 const defaults=()=>({
   master:85, music:75, effects:78, crew:96, muted:false, captions:true,
@@ -25,7 +27,7 @@ export class Logbook {
     this.available=true;
     this.recovered=false;
     this.started=false;
-    this.records={};
+    this.pace=new Pace();
     this.outro=false;
     this.sunbird=false;
     try {
@@ -50,10 +52,7 @@ export class Logbook {
       if(!this.liveries.includes(this.prefs.livery)) this.prefs.livery='Coral';
       this.started=!!data.started;
       this.outro=!!data.outro;
-      this.records={};
-      for(const [k,v] of Object.entries(data.records||{}).slice(-128)) {
-        if(/^\d{1,4}$/.test(k) && Number.isInteger(v) && v>0 && v<1000000) this.records[k]=v;
-      }
+      this.pace.read(data);
       return true;
     } catch { return false; }
   }
@@ -63,15 +62,12 @@ export class Logbook {
     if((this.t.state.stamps>>4)===255)choices.push('Bluebell');
     return choices;
   }
-  best(seed,ticks) {
-    if(!this.records[seed]||ticks<this.records[seed]) this.records[seed]=ticks;
-  }
   save(checkpoint=false) {
     if(!this.available) return;
     try {
       const data=JSON.stringify({
         version:4, engine:this.t.snapshot(), options:this.prefs, started:this.started,
-        records:this.records, outro:this.outro, sunbird:this.sunbird,
+        ...this.pace.snapshot, outro:this.outro, sunbird:this.sunbird,
       });
       localStorage.setItem(KEY,data);
       if(checkpoint) localStorage.setItem(KEY+'.last',data);
@@ -82,7 +78,7 @@ export class Logbook {
     this.t.reset();
     this.prefs.livery='Coral';
     this.sunbird=false;
-    this.records={};
+    this.pace.read();
     this.started=false;
     this.outro=false;
     this.save(true);

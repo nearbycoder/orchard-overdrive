@@ -37,7 +37,7 @@ function arrow(c,x,y,col,s) {
   line(c,col,5,x-s*6,y+10,x+s*3,y,x-s*6,y-10);
 }
 
-function board(c,p,t,sc,clock,risk,active) {
+function board(c,p,t,bracket,clock,risk,active) {
   const jump=p.kind===K.JUMP;
   const good=jump ? t.state.speed>=p.value : t.state.speed<=p.value;
   const paint=(!risk||good||t.state.boost)?jump?teal:'#176250':'#b82723';
@@ -65,7 +65,13 @@ function board(c,p,t,sc,clock,risk,active) {
     for(let dx=-86;dx<52;dx+=20) line(c,'#452e39',7,dx,-199,dx+11,-191);
     for(let i=0;i<3;i++) circle(c,-53+i*31,-174,7,'#fb6542',ink,2.5);
   }
-  c.save(); c.translate(0,p.kind===K.WIND?-120:-134);
+  // Mount paired signs on staggered arms. Both values stay legible while
+  // the rails are still close together at the far end of the turnout.
+  if(bracket) {
+    line(c,ink,7,0,-117,bracket,-117,bracket,-132);
+    line(c,'#edac62',3,0,-117,bracket,-117,bracket,-132);
+  }
+  c.save(); c.translate(bracket,p.kind===K.WIND?-120:-134);
   if(active && risk) halo(c,0,0,63,tint+'62');
   box(c,-36,-34,72,77,ink,7,ink,3);
   box(c,-35,-37,70,76,colour,7,cream,3);
@@ -74,7 +80,7 @@ function board(c,p,t,sc,clock,risk,active) {
   label(c,''+p.value,0,4,38,cream);
   label(c,jump?'MIN':'MAX',0,28,14,tint);
   c.restore();
-  if(p.kind===K.BEND) {
+  if(p.kind===K.BEND && !bracket) {
     box(c,-25,-87,50,28,ink,3);
     arrow(c,-10,-73,'#ffb54c',1);arrow(c,10,-73,'#ffb54c',1);
   }
@@ -101,7 +107,8 @@ export function drawBoards(c,view,t,assets,clock,quality,over=false) {
     const alt=selected?0:abs(p.lane);
     const q=view.point(p.x,alt);
     if(q.x>view.w+156||q.x< -150) continue;
-    if(!selected && p.lane && t.forks[alt-1]?.x < x-15) continue;
+    const remaining=p.lane?t.forks[abs(p.lane)-1].x-x:0;
+    if(!selected && remaining<=0) continue;
     if(p.kind===K.RAIN) {
       if(!over || t.done(p) || !selected || d< -t.reach-4 || d>137) continue;
       const a=nearBalloon(view,p);
@@ -135,9 +142,13 @@ export function drawBoards(c,view,t,assets,clock,quality,over=false) {
     if(over) continue;
     const sc=clamp(.36+.69*sqrtScale(q.scale),.55,1.12);
     c.save(); c.translate(q.x,q.y-6);
-    c.scale(sc,sc); c.globalAlpha=(selected?1:.53)*clamp((216-d)/42,.05,1);
+    c.scale(sc,sc); c.globalAlpha=(selected?1:.62*clamp(remaining/24,0,1))*clamp((216-d)/42,.05,1);
     if(p.kind===K.PLANT) planting(c,t,p,abs(d)<=42,!p.value||s.speed<=p.value,clock*motion,assets);
-    else if(d> -50) board(c,p,t,sc,clock*motion,d<108,selected);
+    else if(d> -50) {
+      const paired=p.lane>0 && t.posts[p.i+1]?.x===p.x;
+      const bracket=paired?-84*clamp((remaining+30)/30,0,1):0;
+      board(c,p,t,bracket,clock*motion,d<108,selected);
+    }
     c.restore();
   }
 }

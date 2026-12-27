@@ -103,6 +103,7 @@ export class Menu {
     return this.ticket('On the brakes',title(s.stage)+' · '+words[s.difficulty],`
       <p class="lead">To ${STOPS[s.stage]} · ${Math.max(0,Math.ceil(g.t.length-g.t.x))} m left</p>
       <p>${s.trial?TRIALS[s.trial][1]:BRIEF[s.stage]}</p>
+      ${s.stage===8&&g.book.pace.target?'<p>Blue diamond · your best run of '+timeOf(g.book.pace.previous)+'. A minus sign means you’re ahead.</p>':''}
       ${goal(s,s.stage)}
       <div class="pause-grid">${button('resume','Resume','play','hot','data-main')}
       ${button('retry','Retry run','replay')}
@@ -175,6 +176,15 @@ export class Menu {
     const remark=trial?trial[1]:express?'Every fork changes the time on your ticket. Try another seed or run this one again.':ARRIVAL[s.stage];
     const sub=title(s.stage)+' · '+(express?'#'+s.seed:STOPS[s.stage]);
     const badge=s.result===2?'Clean run':'Delivered';
+    const last=express?g.book.pace.last:null;
+    let record='';
+    if(last&&last.tick===s.tick) {
+      const delta=last.tick-last.before;
+      const diff=(Math.abs(delta)/60).toFixed(2)+' s';
+      record=!last.before?'First time here. Race the blue diamond on your next run.':
+        delta<0?'Personal best · '+diff+' faster than '+timeOf(last.before):
+        delta>0?diff+' behind your best of '+timeOf(last.before):'Right on time. You matched your best here.';
+    }
     return this.ticket(head,sub,`
       ${car?`<div class="car-feature"><img src="${this.stock[s.newcomer]}" alt=""><div>
         <p class="eyebrow">New railcar</p><h2>${car.name}</h2><p>${car.text}</p></div></div>`:''}
@@ -185,6 +195,7 @@ export class Menu {
         ${chip(s.close+' close','star')}${s.planted?chip(s.planted+' planted','plant'):''}
         ${chip('+'+s.prize+' fruit','fruit','special')}</div>
       <p class="result-line">${badge} · ${noun(s.perfect,'perfect catch','perfect catches')} · ${noun(s.hits,'hit')}${s.attempts?' · '+noun(s.attempts,'loop'):''}</p>
+      ${record?'<p class="lead">'+record+'</p>':''}
       ${goal(s,s.stage,true)}`,
       (express?button('retry','Repeat','replay'):'')+
       (trial&&s.awarded===1?button('fittings','Fittings','wrench','sea'):'')+
@@ -315,7 +326,7 @@ export class Menu {
   }
   expressPage() {
     const {t,book}=this.g,s=t.state;
-    const best=book.records[this.seed],all=s.best_ticks;
+    const best=book.pace.times[this.seed],all=s.best_ticks;
     const selected=this.challenge;
     return `<div class="express-grid">
       <div>
@@ -329,6 +340,7 @@ export class Menu {
         </div>
         <p>${best?'Best on this seed · '+timeOf(best):'A new time to set. Tap the dice to shuffle.'}</p>
         ${all?'<p>Fastest · '+timeOf(all)+' on #'+s.best_seed+'</p>':''}
+        ${book.pace.traces.has(selected?'s'+selected:String(this.seed))?'<p>Race your best run. Follow the blue diamond on the progress bar. A minus sign means you’re ahead.</p>':''}
         <p>Each special unlocks a fitting and pays 20 extra fruit on its first punch.</p>
         ${selected?button('no-trial','Use seed','ticket','sea'):'<div class="chip special">'+icon('check',16)+' Seed selected</div>'}
       </div>
@@ -336,7 +348,7 @@ export class Menu {
         ${TRIALS.slice(1).map(([title,goal],i)=>`
           <button class="log-item trial" data-action="trial-${i+1}" aria-pressed="${selected===i+1}">
            ${icon(s.stamps&(1<<i)?'star':'ticket',22)}
-           <span>${title}<small>${goal}</small><small class="condition">${PARTS[i+10][0]}${s.stamps&(1<<i)?' unlocked':''}</small></span></button>`).join('')}
+           <span>${title}<small>${goal}</small><small class="condition">${PARTS[i+10][0]}${s.stamps&(1<<i)?' unlocked':''}${book.pace.times['s'+(i+1)]?' · Best '+timeOf(book.pace.times['s'+(i+1)]):''}</small></span></button>`).join('')}
       </div>
     </div>`;
   }

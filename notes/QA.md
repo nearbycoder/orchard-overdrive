@@ -31,11 +31,15 @@ The same profile continued without a break. The driver typed 1706 on the seed sc
 
 These five optional runs added 4 minutes 40.13 seconds of driving. The full 13 crossings covered 23.48 km. The table rounds individual times to the nearest hundredth. The cab displays completed hundredths.
 
+A second run with the pace marker enabled reached the story ending in 7 minutes 26.68 seconds. In a separate [repeat test](../tests/repeat.py) the driver raced seed 2718, took 3,599 ticks on the first run and finished in 3,309 on the second. The second train resumed after a page reload and beat the first by 4.83 seconds. No score, input history or position was sent to a server.
+
 ## Simulation and build
 
 - Nine native Blood tests passed and the linter reported no findings. A clean, separate compiler cache reproduced the field layout and the 23,982-byte module byte for byte. The build versions and flags are in [production notes](PRODUCTION.md).
 - The SHA-256 of [game.wasm](../docs/play/game.wasm) is `d625483c28e22452dc0e3d966867a67369e7ffd4debf95d8b943b1fbf17fa1f9`. It has no imports.
 - [The Wasm test](../tests/journey.mjs) runs all eight story legs and compares a second engine restored mid-run against the first. It checks a missed delivery loop, replay rewards, every brass ticket, every purchase, special services twice, three car orders and a Sunday run with planting help. It checks the geometry and contents of all 9,999 seed addresses, comprising 9,433 distinct combinations of boards and speed limits. Only a sample of those routes was driven.
+- The same test checks both ways to lose and retry. A fresh Redline driver reached the ending without a collision and completed all four specials. On the last homeward leg, its lead dipped to seven metres.
+- [Pace tests](../tests/pace.mjs) check faster, slower and equal finishes, mid-run restore, earlier saves that lack splits, invalid history and the limit on detailed run data.
 
 ## Browser and input checks
 
@@ -49,9 +53,11 @@ All browser tests serve the actual [distribution](../docs/) over a loopback HTTP
 
 ## Media
 
-[Media checks](../tests/media.py) decode the complete film and all 11 MP3 files with FFmpeg. They check the video dimensions, pixel format, codec, frame count, audio, movie index order, still image sizes and cue boundaries. All 25 dialogue lines have captions and all 12 effect clips lie inside their banks. The 20 ordered English WebVTT cues match the recorded script.
+[Media checks](../tests/media.py) decode the complete film and all 11 MP3 files with FFmpeg. They check the video dimensions, pixel format, codec, frame count, audio, movie index order, cover, six gameplay photographs and cue boundaries. All 25 dialogue lines have captions and all 12 effect clips lie inside their banks. The 20 ordered English WebVTT cues match the recorded script.
 
-The film has 1,500 frames and a duration of 50 seconds. Playback reached the end in Chromium, including the final spoken cue. One headless playback reported 31 dropped frames. All frames decoded offline. The final stereo track measured −16.0 LUFS integrated and −1.3 dBTP. Speech recognition was performed locally on exported audio, including the final narration and Nell’s “Hang on to your fruit!” clip.
+[The browser audio test](../tests/sound.py) inspects actual Web Audio start times, offsets and durations. The departure whistle and first two crew lines started in full on a cold load and with an additional 520 ms delay on the banks. Captions matched those two lines, pause suspended the mixer, resume restarted it and captions also worked with the audio API unavailable.
+
+The film has 1,500 frames and a duration of 50 seconds. Playback reached the end in Chromium, including the final spoken cue. The last full headless run reported all 1,500 frames with zero drops. One earlier playback reported 31 dropped frames. All frames decoded offline. The final stereo track measured −16.0 LUFS integrated and −1.3 dBTP. Speech recognition was performed locally on exported audio, including the final narration and Nell’s “Hang on to your fruit!” clip.
 
 Physical phones and controllers, Safari on Apple hardware, a full screen-reader playthrough and subjective listening on the build host remain unverified. The browser tests use Playwright, emulated mobile input and a simulated Gamepad API. The local tests do not verify a particular live Pages deployment.
 
@@ -63,7 +69,9 @@ Run the build and install Playwright as in the [README](../README.md#building-an
 python -m playwright install firefox webkit
 python tests/browser.py --postgame --output .scratch/journey
 python tests/postgame.py .scratch/journey/all-parts.json --axe /path/to/axe.min.js
+python tests/repeat.py .scratch/journey/all-parts.json
 python tests/access.py /path/to/axe.min.js
 python tests/engines.py
 python tests/media.py
+python tests/paths.py
 ```

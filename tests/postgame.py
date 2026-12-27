@@ -97,6 +97,10 @@ def exercise(b,base,kind,size,state,errors,opt):
     c.tap('hose')
     p.wait_for_timeout(320)
     inspect('ride')
+    has_trace=p.evaluate("""k=>JSON.parse(localStorage.getItem(k)).pace?.traces
+          ?.some(t=>t.name==='1706')||false""",STORE)
+    assert p.locator('#best-dot').is_visible()==has_trace
+    assert p.locator('#gap').is_visible()==has_trace
     assert p.evaluate("""()=>{
         const timer=document.getElementById('runtime').getBoundingClientRect();
         return ['#alert','.cargo-plate'].every(selector=>{

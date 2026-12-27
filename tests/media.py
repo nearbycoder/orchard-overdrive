@@ -65,7 +65,7 @@ def main():
     script=re.sub(r'\[.*?\]','',script)
     assert normalize(transcript)==normalize(script),(transcript,script)
     print('Film, fast start, full decode,',len(cues),'ordered captions and narration passed.')
-    for name in ['cover','needle-wells','bellwater','sunspoke','crown-nursery','homeward']:
+    for name in ['cover','needle-wells','bellwater','sunspoke','crown-nursery','homeward','moonrise']:
         info=probe(MEDIA/(name+'.webp'))['streams'][0]
         assert (info['width'],info['height'])==((1672,941) if name=='cover' else (1280,720))
     clips=json.loads((AUDIO/'clips.json').read_text())
@@ -90,7 +90,7 @@ def main():
     assert clips['fruit'][2:]==['Nell','Hang on to your fruit!']
     assert abs(durations['nell']-clips['fruit'][1])<.07
     assert len(production)==17
-    print('Cover, five screenshots,',len(durations),'MP3s,',lines,'crew lines and',
+    print('Cover, six screenshots,',len(durations),'MP3s,',lines,'crew lines and',
           len(clips)-lines,'effects passed.')
 
 

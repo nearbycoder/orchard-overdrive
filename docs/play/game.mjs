@@ -40,7 +40,7 @@ class Game {
     this.scene=new Scene(byId('view'),art);
     this.scene.options(this.prefs);
     this.screen=byId('screen');
-    this.cab=new Cab(byId('cab'));
+    this.cab=new Cab(byId('cab'),this.book.pace);
     this.menu=new Menu(this);
     this.mode='boot';
     this.driver=new Driver(this);
@@ -194,6 +194,7 @@ class Game {
   }
   run(returning=false) {
     const s=this.t.state;
+    this.book.pace.begin(this.t,returning);
     this.scene.reset();
     this.history=[];
     this.sound.togglePause(false);
@@ -254,7 +255,7 @@ class Game {
     this.sound.togglePause(false);
     this.sound.goto('shed');
     if(s.status===MODE.ARRIVE) {
-      if(s.stage===8&&!s.trial) this.book.best(s.seed,s.tick);
+      if(s.stage===8&&!loading) this.book.pace.finish(this.t);
       this.sound.effect('bloom',.84);
       this.display('arrival');
       if(!loading) {
@@ -437,6 +438,7 @@ class Game {
         const keys=this.driver.collect();
         this.lag-=frame;
         this.t.step(keys);
+        if(s.stage===8) this.book.pace.sample(this.t);
         this.observe(keys);
         if(s.status!==MODE.DRIVE) {this.done();return;}
         if(s.tick%60===0)this.book.save();
