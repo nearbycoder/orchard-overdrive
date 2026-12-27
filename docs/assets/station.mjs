@@ -65,11 +65,16 @@ for (const dialog of all('dialog')) {
   });
   dialog.addEventListener('close', () => document.documentElement.classList.remove('in-dialog'));
 }
+let openedFilm = false;
 $('watch').addEventListener('click', e => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || !$('cinema').showModal) return;
   e.preventDefault();
   show($('cinema'));
-  $('film').play().catch(() => {});
+  const film = $('film');
+  // WebKit may leave a default track disabled. Respect later choices in the player.
+  if (!openedFilm && film.textTracks?.[0]) film.textTracks[0].mode = 'showing';
+  openedFilm = true;
+  film.play().catch(() => {});
 });
 $('cinema').addEventListener('close', () => $('film').pause());
 document.addEventListener('visibilitychange', () => {

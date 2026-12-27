@@ -13,7 +13,7 @@ export const BRIEF = [
   'Two planters stand near the old fountain. Slow to the number on the second one, then plant.',
   'Two more gardens. Watch the speed boards and save your boost for the straight.',
   'Plant three times on the last mile. Brake to 60 or below to put the last tree in the ground.',
-  'Four forks. A fresh combination for each seed. Beat your best time on the long line.',
+  'Four forks. Change the seed to change the course. Beat your best time on the long line.',
 ];
 export const ARRIVAL = [
   'Needle Wells has no water left. But its station pear has been catching dew in the folds of its leaves. Nell runs a copper pipe from the boughs to your tank.',
@@ -44,7 +44,12 @@ export const PARTS=[
   ['Double coils','hose','Pear now collects two water at a time.'],
   ['Rivet crew','wrench','Every third balloon repairs one dent.'],
   ['Storm horn','shield','Spend 40 pressure to block a hit whenever you can.'],
+  ['Bee pump','hose','Couple Pear to Fig for another automatic drink between drips, every 3.5 seconds.'],
+  ['Velvet springs','shield','Put Plum first to raise the bend and gate limits by 12 km/h.'],
+  ['Tail vane','storm','Put Apricot last. Clear a jump or earn a close shave to gain up to 24 m on the dust.'],
+  ['Sun gears','power','Put Orange first to reach 154 km/h on full power.'],
 ];
+export const FITTINGS=['Extra drip','Bends and gates +12','Tail vane','Power 154'];
 export const PUNCHES=[
   ['Seven drops','Take the upper line and catch all seven balloons.'],
   ['Wind chime','Earn two close shaves at speed boards.'],
@@ -59,9 +64,13 @@ export const TRIALS=[
   null,
   ['Blue Ribbon','Catch all eight balloons. There is one on each arm of every fork.'],
   ['Soft Cargo','Finish without a hit or using overdrive.'],
-  ['Dust Devil','Outrun a storm that travels 22 km/h faster.'],
+  ['Dust Devil','Beat a front with a 22 km/h faster base speed.'],
   ['Sun Medal','Finish in 63 seconds or less without a hit.'],
 ];
+// Only the appearance of the sky depends on these names. Route selection,
+// speed, storm behaviour and all records are simulated in Blood.
+export const LIGHTS=['High sun','Sundown','Moonrise','First light'];
+export const lightFor=(seed,service=0)=>service?[0,3,2,1,0][service]:seed%4;
 export const FORKS=[
   ['Rain pair','Tight bend'],['Rain pair','Crosswind'],['Bend','Jump'],
   ['Jump','Low gate'],['Crosswind','Rain pair'],['Low gate','Bend'],

@@ -22,14 +22,14 @@ SIZES = {'keys':(1280,720),'mouse':(1024,768),'touch':(390,844),'pad':(1016,572)
 
 
 class Controller:
-    def __init__(self, browser, base, kind, errors, output):
+    def __init__(self, browser, base, kind, errors, output, size=None, state=None):
         self.kind = kind
         self.output = output
-        w, h = SIZES[kind]
+        w, h = size or SIZES[kind]
         self.viewport = {"width":w,"height":h}
         self.page = p = listen(browser.new_page(
             viewport=self.viewport, has_touch=kind=='touch',
-            is_mobile=kind=='touch', device_scale_factor=1), errors)
+            is_mobile=kind=='touch', device_scale_factor=1, storage_state=state), errors)
         if kind=='pad':
             p.add_init_script(f"({PAD})()")
         self.cdp = p.context.new_cdp_session(p) if kind=='touch' else None

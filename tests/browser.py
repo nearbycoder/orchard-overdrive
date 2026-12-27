@@ -175,6 +175,10 @@ class Player:
                 p.keyboard.press("Space")
                 last = time.monotonic()
                 inputs += 1
+            if leg>8 and 1895<remaining<2130 and ("JUMP" in cue or hud["hose"]):
+                self.snap(f"express{leg}-action")
+            if leg>8 and 40<remaining<112:
+                self.snap(f"express{leg}-finish")
             if 0 < leg < 9:
                 if hud["hose"] and not plant:
                     self.snap(f"leg{leg}-rain")
@@ -191,7 +195,8 @@ class Player:
         result = saved(p)
         entry = {k:result[k] for k in ["stage", "status", "tick", "hits", "caught", "perfect",
                                       "planted", "attempts", "close", "boosts", "prize", "bank",
-                                      "order", "kit", "difficulty", "assists", "route", "gardens"]}
+                                      "order", "kit", "difficulty", "assists", "route", "gardens",
+                                      "awarded", "stamps", "trial", "seed"]}
         entry.update(real=round(time.monotonic()-start, 2), seconds=round(result["tick"]/60, 2),
                      low=low, high=high, inputs=inputs)
         print(json.dumps(entry), flush=True)
@@ -264,11 +269,80 @@ class Player:
         if self.out:
             (self.out / "log.json").write_text(json.dumps(output, indent=2))
         print("Finished in", elapsed, "s including reading and shopping.", flush=True)
+        self.checkpoint("story")
+
+    def checkpoint(self,name):
+        if self.out:
+            data=self.page.evaluate("(key)=>localStorage.getItem(key)", STORE)
+            (self.out/(name+".json")).write_text(data)
+
+    def postgame(self):
+        p=self.page
+        self.action("number")
+        expect(p,"keypad")
+        self.snap("keypad")
+        p.keyboard.type("1706")
+        p.keyboard.press("Enter")
+        expect(p,"shed")
+        assert "1706" in control(p,"depart").text_content()
+        self.action("depart")
+        assert self.drive(9)=="arrival"
+        assert saved(p)["seed"]==1706
+        self.action("shed")
+        self.action("tab-shop")
+        for i in range(10):
+            item=control(p,f"buy-{i}")
+            if item.get_attribute("aria-disabled")=="false":
+                item.click()
+        self.action("tab-express")
+        for trial in range(1,5):
+            self.action(f"trial-{trial}")
+            self.wait(.5)
+            self.snap(f"service-{trial}")
+            self.action("depart")
+            for attempt in range(4):
+                mode=self.drive(9+trial,no_boost=trial==2)
+                if mode=="arrival" and saved(p)["awarded"]:
+                    break
+                assert mode in ["arrival","loss"]
+                self.action("retry")
+            else:
+                raise AssertionError(f"Could not earn service ticket {trial}")
+            assert saved(p)["trial"]==trial
+            self.wait(1.25)
+            self.action("fittings")
+            self.snap(f"fitting-{trial}")
+            part=trial+9
+            self.action(f"buy-{part}")
+            assert saved(p)["kit"] & (1<<part)
+            self.action("tab-express")
+        end=saved(p)
+        assert end["stamps"] & 15==15
+        assert end["kit"]==16383
+        self.checkpoint("all-parts")
+        self.snap("all-services")
+        self.action("tab-cars")
+        for left,right in [(0,1),(2,3),(3,4)]:
+            self.action(f"car-{left}")
+            self.action(f"car-{right}")
+        self.snap("working-fittings")
+        assert "Power 154" in p.locator(".traits").text_content()
+        self.action("tab-shop")
+        self.snap("all-fittings")
+        self.action("home")
+        p.reload()
+        expect(p,"title")
+        assert saved(p)["kit"]==end["kit"]
+        assert saved(p)["stamps"]==end["stamps"]
+        if self.out:
+            (self.out/"extended.json").write_text(json.dumps(self.log,indent=2))
+        print("Postgame complete. Seed entry, four services, fittings and reload passed.",flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", help="Optional local directory for recordings and screenshots.")
+    parser.add_argument("--postgame",action="store_true",help="Also drive an express and the four special services.")
     args = parser.parse_args()
     errors = []
     with serve() as base, sync_playwright() as pw:
@@ -278,6 +352,8 @@ def main():
         player = Player(page, args.output)
         try:
             player.journey()
+            if args.postgame:
+                player.postgame()
         finally:
             if errors:
                 print(errors, file=sys.stderr)

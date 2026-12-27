@@ -1,3 +1,4 @@
+import { lightFor } from './handbook.mjs';
 import { PI, TAU, sin, cos, min, max, floor, abs, clamp, lerp, mod, smooth, noise, ink,
   cream, coral, teal, brass, path, box, line, circle, oval, gradient, halo, sparkle, sprite, drawTree } from './paint.mjs';
 
@@ -132,6 +133,49 @@ function dayPalette(id) {
   ][id];
 }
 
+const expressPalette=[
+  ['#1986b614','#fffbd9',.85,'#eac07413'],
+  ['#6d385e77','#ffcb80',.59,'#de552759'],
+  ['#141540f4','#fffbcd',.20,'#273578ab'],
+  ['#274cae76','#ffe696',.42,'#ef9c6d42'],
+];
+
+// The same painted salt and mesas catch light from the moon on night runs.
+// Broken strips in the reflection follow the ground, independent of the sky.
+function moonlight(c,view,x,y,r,a,quality) {
+  const {w,horizon}=view;
+  for(let i=0;i<(quality?136:54);i++) {
+    const u=mod(noise(i+70)*w-view.x*.004,w);
+    const v=noise(i+3)*horizon*.86;
+    if(abs(u-x)<r && abs(y-v)<r) continue;
+    if(i%16===0) sparkle(c,u,v,2.7+1.35*sin(a+i),'#fff9d8');
+    else circle(c,u,v,.52+noise(i+11)*1.1,i%3?'#c9e8ffc1':'#fff2c0ac');
+  }
+  halo(c,x,y,4.5*r,'#baffff66');
+  halo(c,x,y,1.4*r,'#fffcd6d2');
+  circle(c,x,y,r,'#fff9d1');
+  for(let j=0;j<9;j++) {
+    const p=noise(44+j)*r*.76;
+    oval(c,x+p*sin(j*5),y+p*cos(j*5),r*(.05+noise(j)*.085),r*.078,'#efdbab6a',-.44);
+  }
+}
+
+function moonPath(c,view,x,r,quality) {
+  const {w,h,horizon}=view;
+  const top=horizon+2;
+  c.save();
+  c.beginPath(); c.rect(0,top,w,h-top); c.clip();
+  for(let i=0;i<(quality?61:21);i++) {
+    const q=mod(noise(8+i*12)+view.x*.0005,1);
+    const width=r*(.17+noise(i)*.8+q*.32);
+    const drift=r*(1+q*2.7)*(noise(i*16)-.5);
+    const py=top+q*q*(h*.362);
+    oval(c,x+drift,py,width,1.2+noise(i*21)*2,
+      i%7?'#d6fff541':'#fff0bf93',-.025);
+  }
+  c.restore();
+}
+
 export class Scenery {
   constructor(art) {
     this.art=art;
@@ -141,17 +185,22 @@ export class Scenery {
   draw(c, view, t, clock, quality, bloom) {
     const {w,h,horizon,front,ppu,motion}=view;
     const s=t.state, x=view.x, sky=this.art.sky;
-    const [tint,sun,alpha,grade]=dayPalette(s.stage);
+    const light=s.stage===8?lightFor(s.seed,s.trial):-1;
+    const night=view.night=light===2;
+    const [tint,sun,alpha,grade]=light<0?dayPalette(s.stage):expressPalette[light];
     const region=s.stage===8?s.seed%4:min(s.stage,7-s.stage);
     const u=region*590+(s.stage>=4 && s.stage<8 ? t.length-x : x);
     const a=clock*.001*motion;
     const skyW=max(w*.94,horizon*2.4);
     tile(c,sky,skyW,horizon+10,0,u*.022,w);
     box(c,0,0,w,horizon+12,gradient(c,0,0,0,horizon,tint,grade));
-    const sx=w*(s.stage>=4?.23:.76)-u*.016, sy=horizon*(.51+.077*(s.stage%4));
+    const sx=w*(light>=0?.79:s.stage>=4?.23:.76)-u*.016;
+    const sy=horizon*(light<0?.51+.077*(s.stage%4):[.39,.81,.418,.698][light]);
     const sr=clamp(h*.054,32,68);
-    halo(c,sx,sy,sr*4,'#ffdc7789');
-    circle(c,sx,sy,sr,sun);
+    if(!night) {
+      halo(c,sx,sy,sr*4,'#ffdc7789');
+      circle(c,sx,sy,sr,sun);
+    }
     if(s.stage===5||s.stage===4) {
       for(let i=0;i<64;i++) {
         const px=w*noise(i)-u*.005, py=horizon*noise(i+77)*.64;
@@ -161,9 +210,13 @@ export class Scenery {
     }
     c.globalAlpha=alpha;
     tile(c,this.art.clouds,2020,248,max(9,horizon*.11),u*.127-a*4,w);
-    c.globalAlpha=.66;
+    c.globalAlpha=night?.21:.66;
     tile(c,this.art.clouds,1260,108,horizon-167,u*.085+a*7+624,w);
     c.globalAlpha=1;
+    if(night) {
+      box(c,0,0,w,horizon,gradient(c,0,0,0,horizon,'#11123bb0','#141b53a0','#53477969'));
+      moonlight(c,view,sx,sy,sr*.89,a,quality);
+    }
     const mh=clamp(h*.298,172,292)*(region===2?1.23:.95);
     const mw=mh*7.8;
     tile(c,this.art.mesas,mw,mh,horizon-mh+4,u*.39+region*233,w);
@@ -237,7 +290,20 @@ export class Scenery {
       derrick(c,px,y,sc,a*1.7+loc,true);
       if(region===1 || region===3) derrick(c,px+86,y-9,sc*.73,a*2.1+loc,true);
     }
-    if (s.stage>=4 && bloom<1) {
+    if(night) {
+      box(c,0,0,w,h,gradient(c,0,0,0,horizon,'#23144800','#1f286b35','#27326f9c'));
+      box(c,0,horizon,w,h-horizon,gradient(c,0,horizon,0,h,'#1e3d7325','#0a327544','#240d5461'));
+      moonPath(c,view,sx,sr*.89,quality);
+      if (townX-540<w) {
+        const span=clamp(w*.60,540,1030)*clamp(1.08-rel*.0007,.58,1.34);
+        for(let j=0;j<30;j++) {
+          const px=townX+span*(noise(j+771)*.85-.423);
+          const py=townY-(.055+.065*noise(j*239))*span;
+          halo(c,px,py,8+noise(j)*11,'#ffd15c82');
+          oval(c,px,py,1.9,2.5,'#fff0a3');
+        }
+      }
+    } else if (s.stage>=4 && bloom<1) {
       c.globalAlpha=1-bloom;
       box(c,0,0,w,h,gradient(c,0,0,0,h,tint,grade,'#4e225037'));
       c.globalAlpha=1;
@@ -288,7 +354,8 @@ export class Scenery {
     const opacity=.12+.45*weight;
     const dust=sweep>0 || close>0;
     c.globalAlpha=opacity*.65;
-    const sheet=gradient(c,0,0,w,0,'#d9894aab','#f7cd8058','#ffdeb300');
+    const sheet=view.night?gradient(c,0,0,w,0,'#a475a286','#cdbde742','#998fea00'):
+      gradient(c,0,0,w,0,'#d9894aab','#f7cd8058','#ffdeb300');
     box(c,0,0,w,h,sheet);
     const count=quality?83:41;
     for(let j=0;j<count;j++) {

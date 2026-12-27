@@ -6,7 +6,7 @@ import { Cab } from './cab.mjs';
 import { Driver } from './input.mjs';
 import { Menu } from './menu.mjs';
 import { Logbook } from './storage.mjs';
-import { STOPS, PARTS } from './handbook.mjs';
+import { STOPS, PARTS, TRIALS } from './handbook.mjs';
 
 const byId = id => document.getElementById(id);
 const FPS = 60;
@@ -137,6 +137,7 @@ class Game {
     switch(this.mode) {
       case 'drive':this.pause();break;
       case 'pause':this.resume();break;
+      case 'keypad':this.display(this.history.pop()||'shed','number');break;
       case 'settings':case 'guide':case 'reset':case 'abandon':
         this.display(this.history.pop()||'title');break;
       case 'shed':this.home();break;
@@ -176,7 +177,9 @@ class Game {
     this.history=[];
     this.t.shed();
     this.menu.picked=-1;
-    this.menu.page=page;
+    this.menu.special=page==='fittings';
+    this.menu.expressSelected=page==='express'||this.menu.special;
+    this.menu.page=this.menu.special?'shop':page;
     this.menu.district=null;
     this.menu.challenge=0;
     this.book.outro=false;
@@ -287,7 +290,7 @@ class Game {
       case 'shed':case 'leave':this.toShed(s.stage===8?'express':'cars');return;
       case 'express':this.toShed('express');return;
       case 'guide':case 'settings':case 'reset':case 'abandon':this.nested(action);return;
-      case 'erase':this.book.reset();this.apply();this.home();return;
+      case 'erase':if(this.mode==='reset') { this.book.reset();this.apply();this.home(); }return;
       case 'livery': {
         const choices=this.book.liveries;
         this.prefs.livery=choices[(choices.indexOf(this.prefs.livery)+1)%choices.length];
@@ -300,8 +303,13 @@ class Game {
         break;
       case 'hints':case 'reduced':case 'captions':this.prefs[id]=!this.prefs[id];break;
       case 'performance':this.prefs.performance=({auto:'full',full:'low',low:'auto'})[this.prefs.performance];break;
+      case 'stock':case 'fittings':
+        if(this.mode==='arrival'){this.toShed('fittings');return;}
+        m.special=action==='fittings';
+        this.menu.draw('shed',id);return;
       case 'tab':
         m.page=arg;m.picked=-1;
+        if(arg==='route'||arg==='express') m.expressSelected=arg==='express';
         this.menu.draw('shed',id);
         return;
       case 'buy': {
@@ -311,7 +319,8 @@ class Game {
           this.sound.effect('bell',1);
           this.book.save(true);
           note=PARTS[n][0]+' fitted';
-        } else if(s.kit&(1<<n)) note='Already fitted.';
+        } else if(s.kit&(1<<n)) note=n>=10&&!(t.fittings&(1<<n))?'Fitted. Reorder the cars to activate it.':'Already fitted.';
+        else if(n>=10&&!t.available(n)) note='Punch '+TRIALS[n-9][0]+' to unlock this fitting.';
         else if(s.finished<t.unlock(n)) note='Available after leg '+t.unlock(n)+'.';
         else note=(cost-s.bank)+' more fruit needed.';
         this.menu.draw('shed',id);
@@ -333,12 +342,26 @@ class Game {
         this.menu.draw('shed',id);return;
       case 'trial':m.challenge=n;this.menu.draw('shed',id);return;
       case 'no':m.challenge=0;this.menu.draw('shed','shuffle');return;
+      case 'number':
+        m.digits='';
+        this.nested('keypad');
+        return;
+      case 'digit':case 'clear':case 'rub':
+        if(action==='rub')m.digits=m.digits.slice(0,-1);
+        else if(action==='clear')m.digits='';
+        else m.digits=(m.digits.length===4?'':m.digits)+n;
+        this.menu.draw('keypad',m.digits.length===4?'accept':id);return;
+      case 'accept':
+        if(!Number(m.digits)) { this.notify('Choose a number from 1 to 9999.');return; }
+        m.challenge=0;m.seed=Number(m.digits);
+        this.back();
+        return;
       case 'shuffle':case 'seed':
         m.challenge=0;
         m.seed=action==='shuffle'?Math.floor(Math.random()*9999)+1:1+(m.seed+(arg==='up'?0:9997))%9999;
         this.menu.draw('shed',id);return;
       case 'depart':
-        if(m.page==='express') this.depart(8,m.seed,m.challenge);
+        if(m.expressSelected) this.depart(8,m.seed,m.challenge);
         else this.depart(m.district??Math.min(s.finished,7));
         return;
       case 'bloom':case 'replay':
@@ -384,7 +407,7 @@ class Game {
     if(sig&SIG.CLOSE) { a.effect('bell',.9);if(s.close===1)a.quip('shave'); }
     if(sig&SIG.TOGGLE) a.effect('switch',.95);
     if(sig&SIG.POINTS) a.effect('stamp',.68);
-    if(sig&(SIG.REPAIR|SIG.SERVICE|SIG.GUARD))a.effect('bell',.95,.88);
+    if(sig&(SIG.REPAIR|SIG.SERVICE|SIG.GUARD|SIG.TAIL))a.effect('bell',.95,.88);
     if(sig&SIG.PLANT) {
       a.effect('bloom',.65,1.15);
       a.effect('slosh',.55);

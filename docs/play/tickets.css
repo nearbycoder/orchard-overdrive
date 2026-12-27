@@ -199,3 +199,27 @@ body[data-mode=arrival] .ticket,body[data-mode=ending] .ticket,body[data-mode=lo
  body[data-mode=arrival] .ticket,body[data-mode=ending] .ticket,body[data-mode=loss] .ticket,body[data-mode=miss] .ticket{max-height:calc(100% - 36px);margin-bottom:36px}
 }
 .ticket .body:focus-visible{outline-offset:-4px}
+/* The express number punch is also usable without a physical keyboard. */
+.seed-value{display:grid;justify-items:center;gap:2px;min-width:82px;padding:7px 5px}
+.seed-value small{font-size:.86rem;color:#ffcf74}
+.part small.condition,.log-item small.condition{font:var(--caps);font-size:.91rem;letter-spacing:.025em;color:#175d57}
+.shop-index{margin:0 0 14px}
+.shop-index button{min-height:44px}
+.ticket.keypad{width:min(415px,100%)}
+.digits{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.digits button{padding:6px 9px;font-size:1.35rem}
+.seed-read{font:var(--caps);font-size:2.12rem;text-align:center;background:var(--ink);color:#ffe8a5;border-radius:8px;margin-bottom:16px;letter-spacing:.32em;text-indent:.32em;padding:9px 5px}
+@media(max-width:430px){
+ .seed-picker{gap:5px}
+ .seed-picker .circle{width:42px;min-height:42px;flex-shrink:0}
+ .digits{gap:8px}
+ .digits button{min-height:43px;padding:5px 3px;font-size:1.12rem}
+}
+@media(max-height:490px) and (orientation:landscape){
+ .ticket.keypad{width:min(660px,100%)}
+ .keypad .body{padding:9px 16px}
+ .punchboard{display:grid;grid-template-columns:1fr 2.6fr;align-items:center;gap:16px}
+ .seed-read{margin:0;font-size:1.56rem;letter-spacing:.15em}
+ .digits{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .digits button{min-height:36px;font-size:1.1rem;padding:4px 6px}
+}

@@ -174,6 +174,11 @@ export class Scene {
       this.debris.cloud(first.back,first.y-64,confetti,fewer?6:32,180);
     }
     if(signal & SIG.SERVICE) this.pop('SIDING +2',first.x,first.y-189*first.scale,'#c7f98c');
+    if(signal & SIG.TAIL) {
+      const tail=view.parts.at(-1);
+      this.debris.cloud(tail.x,tail.y-25,confetti,fewer?4:17,151);
+      this.pop('TAILWIND',max(110,tail.x),tail.y-158*tail.scale,'#fff6b5');
+    }
     if(signal & SIG.REPAIR) this.pop('REPAIRED',first.x,first.y-141*first.scale,'#f7ff8c');
     if(signal & SIG.GUARD) {
       this.debris.cloud(first.front,first.y-39,['#94ffea','#fff898','#6bddff'],fewer?7:26,205);
@@ -236,6 +241,16 @@ export class Scene {
     // Render each car once. Reuse it for a short, inverted wet-salt reflection.
     const f=quality?1.8:1.15;
     const parts=view.parts;
+    if(view.night) {
+      const cab=parts[0];
+      c.save(); c.translate(cab.x,cab.y);c.rotate(cab.angle);
+      c.scale(cab.scale,cab.scale); c.translate(126,-107);
+      c.globalCompositeOperation='screen';
+      path(c,[0,-10,510,-53,545,166,0,9],gradient(c,0,0,512,15,'#fff7adbe','#ffe2a244','#ffe1af00'));
+      halo(c,0,0,84,'#fff6b5b8');
+      oval(c,271,132,253,19,'#fff4ae3a',.056);
+      c.restore();
+    }
     for(let i=parts.length-1;i>=0;i--) {
       const a=parts[i];
       if(a.front< -10) continue;
@@ -259,6 +274,18 @@ export class Scene {
         c.restore();
       }
       c.drawImage(buffer,left,top,w,h);
+      if(view.night) {
+        c.globalCompositeOperation='screen';
+        if(i) {
+          halo(c,0,-119,126,'#ffad4666');
+          line(c,'#ffffb6',2,-74,-155,53,-155);
+          for(const px of [-79,81]) halo(c,px,-67,18,'#fff6aab3');
+        } else {
+          halo(c,126,-107,55,'#ffffccf5');
+          sparkle(c,127,-107,18,'#ffffdf');
+          halo(c,-22,-136,60,'#ffce767e');
+        }
+      }
       c.restore();
       if(i>0) {
         const b=parts[i-1];

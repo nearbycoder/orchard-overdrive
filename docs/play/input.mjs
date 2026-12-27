@@ -52,6 +52,7 @@ export class Driver {
     window.addEventListener('focus',()=>game.wake());
   }
   type(kind,force=false) {
+    if(kind!=='keys')this.typedSeed=false;
     if(this.kind===kind&&!force)return;
     this.kind=kind;
     document.body.dataset.input=kind;
@@ -103,6 +104,24 @@ export class Driver {
       }
       return;
     }
+    if(this.g.mode==='keypad') {
+      const digit=code.match(/^(?:Digit|Numpad)([0-9])$/);
+      const action=digit?'digit-'+digit[1]:code==='Backspace'?'rub':code==='Delete'?'clear':'';
+      if(action) {
+        e.preventDefault();
+        this.typedSeed=true;
+        if(!e.repeat)this.g.action(action);
+        return;
+      }
+      // A typed number can be submitted without tabbing to Use seed.
+      if((code==='Enter'||code==='NumpadEnter') && this.g.menu.digits && this.typedSeed) {
+        this.typedSeed=false;
+        e.preventDefault();
+        if(!e.repeat)this.g.action('accept');
+        return;
+      }
+    }
+    this.typedSeed=false;
     if(['PageUp','PageDown','Home','End'].includes(code)) {
       const page=this.g.screen.querySelector('.body');
       if(page) {

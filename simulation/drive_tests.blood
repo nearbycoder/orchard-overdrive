@@ -148,3 +148,70 @@ test "first load and corrupted saves" {
     e.finished = 4
     assert valid(e) == 0
 }
+
+test "special fittings need their tickets and a working car order" {
+    let e = Engine.default()
+    fresh(mut e)
+    e.cars = 5
+    e.finished = 8
+    e.gardens = 8
+    e.bank = 300
+    e.order = 34521
+    let i: i32 = 10
+    while i < 14 {
+        assert available(e, i) == 0
+        assert buy(mut e, i) == 0
+        e.stamps |= bit(i - 10)
+        assert buy(mut e, i) == 1
+        assert buy(mut e, i) == 0
+        i += 1
+    }
+    assert e.bank == 76
+    assert fittings(e) == bit(10) + bit(12) + bit(13)
+    assert start(mut e, 0, 17) == 1
+    step(mut e, 1)
+    while e.tick < 105 { step(mut e, 0) }
+    assert e.speed == 154
+    assert e.water == 0
+    assert has(e.signal, 9)
+    assert valid(e) == 1
+    shed(mut e)
+    assert swap_cars(mut e, 0, 3) == 1
+    assert !working(e, 13)
+    assert working(e, 11)
+    assert limit(e, post_at(0, 2, 0)) == 96
+    assert limit(e, post_at(3, 6, 0)) == 70
+    assert swap_cars(mut e, 2, 4) == 1
+    assert !working(e, 10)
+    assert !working(e, 12)
+    assert valid(e) == 1
+    e.stamps = 0
+    assert valid(e) == 0
+}
+
+test "tail vane gives ground on a clean jump and caps the lead" {
+    let e = Engine.default()
+    fresh(mut e)
+    e.cars = 5
+    e.finished = 8
+    e.gardens = 8
+    e.bank = 60
+    e.order = 34521
+    e.stamps = 4
+    assert buy(mut e, 12) == 1
+    assert start(mut e, 2, 3) == 1
+    e.distance = 246 * 216 - 120
+    e.speed = 120
+    e.lead = 100 * 216
+    step(mut e, 0)
+    assert has(e.signal, 17)
+    assert e.lead >= 124 * 216
+    assert valid(e) == 1
+    retry_run(mut e)
+    e.distance = 246 * 216 - 120
+    e.speed = 120
+    e.lead = 231 * 216
+    step(mut e, 0)
+    assert e.lead <= 232 * 216
+    assert valid(e) == 1
+}

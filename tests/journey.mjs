@@ -136,6 +136,10 @@ assert.equal(train.state.stamps >> 4,255);
 assert.equal(train.state.medals & 255,255);
 
 const best=train.state.best_ticks;
+for(let i=10;i<14;i++) {
+  assert(!train.available(i));
+  assert(!train.buy(i));
+}
 for (const [trial,seed] of [0,4815,1604,7139,9229].entries()) {
   if (!trial) continue;
   assert(train.service(trial));
@@ -146,7 +150,7 @@ for (const [trial,seed] of [0,4815,1604,7139,9229].entries()) {
     const s=train.state;
     assert.equal(s.status,MODE.ARRIVE);
     assert.equal(s.trial,trial);
-    assert.equal(s.awarded,1);
+    assert.equal(s.awarded,attempt+1);
     assert.equal(s.best_ticks,best);
     if (attempt===0) {
       console.log('Special',trial,seed,(s.tick/60).toFixed(2),'s, minimum lead',Math.floor(m.slowest));
@@ -157,8 +161,59 @@ for (const [trial,seed] of [0,4815,1604,7139,9229].entries()) {
     } else assert.equal(s.prize,train.firstPrize-20);
   }
   train.shed();
+  const part=trial+9;
+  const bank=train.state.bank;
+  assert(train.available(part));
+  assert(train.buy(part));
+  assert.equal(train.state.bank,bank-train.price(part));
+  assert(!train.buy(part));
 }
 assert.equal(train.state.stamps,4095);
+assert.equal(train.state.kit,16383);
+const outfit=(list)=>{
+  for(let i=0;i<5;i++) {
+    let j=i;
+    while(j<5&&train.car(j)!==list[i])j++;
+    if(j!==i)assert(train.swap(j,i));
+  }
+};
+for(const [order,active] of [
+  [[1,2,5,4,3],13], [[4,1,3,2,5],3], [[2,1,3,5,4],0],
+]){
+  outfit(order);
+  assert.equal(train.fittings>>10,active);
+  assert(train.start(8,4732));
+  const metrics=leg(train,6);
+  assert.equal(train.state.status,MODE.ARRIVE);
+  console.log('Fittings',order.join(''),'lead',Math.floor(metrics.slowest),'fruit',train.state.fruit);
+  train.shed();
+}
+
+// Check every address on the express timetable. Do the two arms have
+// enough room to rejoin before the next junction, with a rain catch each?
+const signatures=new Set();
+for(let seed=1;seed<=9999;seed++) {
+  assert(train.start(8,seed));
+  const posts=train.posts;
+  assert.equal(posts.length,28);
+  assert.equal(train.forks.length,4);
+  let last=-1;
+  for(const p of posts) {
+    assert(p.x>=last && p.x<train.length);
+    last=p.x;
+  }
+  for(const f of train.forks) {
+    for(const lane of [f.lane,-f.lane]) {
+      const arm=posts.filter(p=>p.lane===lane&&p.kind!==K.FORK);
+      assert.equal(arm.length,2);
+      assert(arm.every(p=>p.x>f.x && p.x<f.x+240));
+      assert.equal(arm.filter(p=>p.kind===K.RAIN).length,1);
+    }
+  }
+  signatures.add(posts.map(p=>p.kind+':'+p.value).join(','));
+  train.shed();
+}
+console.log('Chart checks on 9999 seeds:',signatures.size,'speed and route combinations');
 
 const guided = new Train(bytes);
 guided.help(0,4);
@@ -170,4 +225,4 @@ for (let i=0; i<8; i++) {
   guided.shed();
 }
 assert.equal(guided.state.gardens,8);
-console.log('Eight legs, eight punches, all upgrades, eight express seeds, four specials, delivery loop, saves and guided runs passed.');
+console.log('Eight legs, eight punches, all upgrades, express seeds, four specials and four fittings, delivery loop, saves and guided runs passed.');

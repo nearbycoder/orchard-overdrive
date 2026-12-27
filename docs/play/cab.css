@@ -145,7 +145,7 @@ body:has(#crew-dock:not([hidden])) #notice{top:calc(var(--t) + 6px);right:var(--
  .hud-row .circle{min-height:40px;width:40px}
  .hud-plate{padding-left:7px;padding-right:7px}
  .drive-btn{border-width:2px}
- #runtime{font-size:.8rem;top:calc(var(--t) + 94px)}
+ #runtime{font-size:.8rem;top:calc(var(--t) + 63px)}
  #alert{font-size:.87rem}
 }
 @media(max-height:550px) and (orientation:landscape){

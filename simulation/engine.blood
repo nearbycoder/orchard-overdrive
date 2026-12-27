@@ -113,20 +113,53 @@ pub fn price(which: i32) -> i32 {
     match which {
         0 => 6, 1 => 16, 2 => 24, 3 => 34, 4 => 46, 5 => 60,
         6 => 36, 7 => 42, 8 => 58, 9 => 72,
+        10 => 48, 11 => 52, 12 => 58, 13 => 66,
         _ => 0,
     }
 }
 
 @export("orchard_unlock")
 pub fn unlock(which: i32) -> i32 {
-    match which { 6 => 4, 7 => 4, 8 => 6, 9 => 8, _ => 0 }
+    match which { 6 => 4, 7 => 4, 8 => 6, 9 => 8, 10 => 8, 11 => 8, 12 => 8, 13 => 8, _ => 0 }
+}
+
+// A special punch opens a permanent fitting. The engineer activates that
+// fitting by changing the car order. Front and tail sockets compete with
+// the standard pear and plum placements, even on a fully equipped train.
+pub fn working(e: Engine, which: i32) -> bool {
+    if !has(e.kit, which) { return false }
+    match which {
+        10 => touching(e, 2, 5),
+        11 => car(e, 0) == 4,
+        12 => car(e, e.cars - 1) == 3,
+        13 => car(e, 0) == 1,
+        _ => false,
+    }
+}
+
+@export("orchard_fittings")
+pub fn fittings(e: Engine) -> i32 {
+    let flags: i32 = 0
+    let i: i32 = 10
+    while i < 14 {
+        if working(e, i) { flags |= bit(i) }
+        i += 1
+    }
+    flags
+}
+
+@export("orchard_open")
+pub fn available(e: Engine, which: i32) -> i32 {
+    if price(which) == 0 || e.finished < unlock(which) { return 0 }
+    if which >= 10 && !has(e.stamps, which - 10) { return 0 }
+    1
 }
 
 @export("orchard_buy")
 pub fn buy(mut e: Engine, which: i32) -> i32 {
     let cost = price(which)
     if e.status != 0 || cost == 0 || e.bank < cost || has(e.kit, which) { return 0 }
-    if e.finished < unlock(which) { return 0 }
+    if available(e, which) == 0 { return 0 }
     e.bank -= cost
     e.kit |= bit(which)
     1
@@ -166,6 +199,7 @@ pub fn rain_reach(e: Engine) -> i32 {
 }
 
 pub fn limit(e: Engine, p: Post) -> i32 {
+    if (p.kind == 2 || p.kind == 6) && working(e, 11) { return p.value + 12 }
     if p.kind == 4 && e.cars >= 4 {
         return p.value + if car(e, e.cars - 1) == 4 { 17 } else { 8 }
     }
@@ -327,8 +361,11 @@ pub fn arrive(mut e: Engine) {
             _ => e.tick <= 63 * 60 && e.hits == 0,
         }
         if met {
-            e.awarded = 1
-            if !has(e.stamps, e.trial - 1) { e.prize += 20 }
+            e.awarded = 2
+            if !has(e.stamps, e.trial - 1) {
+                e.awarded = 1
+                e.prize += 20
+            }
             e.stamps |= bit(e.trial - 1)
         }
     }

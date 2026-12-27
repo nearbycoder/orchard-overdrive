@@ -1,5 +1,5 @@
 import { icon } from '../assets/icons.mjs';
-import { STOPS, LEG, BEGIN, BRIEF, ARRIVAL, PARTS, CARS, PUNCHES, TRIALS, controls, support, timeOf, bits } from './handbook.mjs';
+import { STOPS, LEG, BEGIN, BRIEF, ARRIVAL, PARTS, FITTINGS, CARS, LIGHTS, lightFor, PUNCHES, TRIALS, controls, support, timeOf, bits } from './handbook.mjs';
 
 const words = ['Sunday','Regular','Redline'];
 const title = (n) => n===8?'Express':(n<4?'Outward':'Homeward')+' · '+(n+1)+' of 8';
@@ -34,6 +34,9 @@ export class Menu {
     this.district=null;
     this.seed=2718;
     this.challenge=0;
+    this.expressSelected=false;
+    this.special=false;
+    this.digits='';
   }
   draw(id,focus='') {
     const g=this.g;
@@ -168,7 +171,7 @@ export class Menu {
     const express=s.stage===8;
     const trial=s.trial?TRIALS[s.trial]:null;
     const head=trial?(s.awarded?'Ticket punched':'Special service'):express?(s.fastest?'New express record':'Express delivered'):
-      s.stage===3?'The return address':car?car.short+' aboard':s.stage===7?'The last tree':STOPS[s.stage]+' planted';
+      s.stage===3?'The return address':car?car.short+' aboard':s.stage===7?'The last tree':s.stage<4?STOPS[s.stage]+' reached':STOPS[s.stage]+' planted';
     const remark=trial?trial[1]:express?'Every fork changes the time on your ticket. Try another seed or run this one again.':ARRIVAL[s.stage];
     const sub=title(s.stage)+' · '+(express?'#'+s.seed:STOPS[s.stage]);
     const badge=s.result===2?'Clean run':'Delivered';
@@ -177,12 +180,14 @@ export class Menu {
         <p class="eyebrow">New railcar</p><h2>${car.name}</h2><p>${car.text}</p></div></div>`:''}
       ${trial?`<p class="lead">${trial[0]} · ${s.awarded?'Passed':'Try again'}</p>`:''}
       <p class="narrative">${remark}</p>
+      ${trial&&s.awarded===1?`<div class="punch-goal punched">${icon('wrench',28)}<div><b>${PARTS[s.trial+9][0]} unlocked · +20 fruit</b>${PARTS[s.trial+9][2]}</div></div>`:''}
       <div class="scoreline">${chip(timeOf(s.tick),'clock')}${chip(s.caught+' rain','hose')}
         ${chip(s.close+' close','star')}${s.planted?chip(s.planted+' planted','plant'):''}
         ${chip('+'+s.prize+' fruit','fruit','special')}</div>
       <p class="result-line">${badge} · ${noun(s.perfect,'perfect catch','perfect catches')} · ${noun(s.hits,'hit')}${s.attempts?' · '+noun(s.attempts,'loop'):''}</p>
       ${goal(s,s.stage,true)}`,
       (express?button('retry','Repeat','replay'):'')+
+      (trial&&s.awarded===1?button('fittings','Fittings','wrench','sea'):'')+
       button(s.stage===7?'bloom':'shed',s.stage===7?'See the bloom':'Rail shed',s.stage===7?'plant':'next','hot','data-main'),'arrival',false);
   }
   miss() {
@@ -207,7 +212,7 @@ export class Menu {
       <p>At the first spring harvest, Nell takes the old train out once more. This time, people are waiting at every stop. Bram saves her a seat under the orange tree.</p>
       <div class="scoreline">${chip(s.gardens+' gardens','plant')}${chip(s.total_rain+' rain','hose')}${chip(bits(s.medals&255)+'/8 clean','star')}${chip(bits(s.stamps>>4)+'/8 punched','ticket')}</div>
       <p class="result-line">Made by nearbycoder · Built with Blood</p>
-      <p>Seed Express and four special services are now on the timetable. Your train, equipment and fruit travel with you.</p>`,
+      <p>Seed Express and four special services are now on the timetable. Each special opens a new fitting for your train. Your cars, equipment and fruit travel with you.</p>`,
       button('replay-bloom','Watch again','replay')+button('express','Seed Express','ticket','hot','data-main'),'ending',false);
   }
   bloom() {
@@ -226,6 +231,8 @@ export class Menu {
     if(n>=3) traits.push(linked(1,3)?'Double brake charge':'Brake charge');
     if(n>=4) traits.push('Wind limit +'+(ids.at(-1)===4?17:8));
     if(n>=5) traits.push('Fig +'+(ids[0]===5||ids.at(-1)===5?1:2)+' fruit');
+    const enabled=t.fittings;
+    for(const [i,name] of FITTINGS.entries()) if(enabled&(1<<(i+10)))traits.push(name);
     return traits.map(n=>'<span>'+n+'</span>').join('');
   }
   cars() {
@@ -246,16 +253,36 @@ export class Menu {
     ${this.brief()}`;
   }
   workshop() {
-    const t=this.g.t, s=t.state;
-    return `<div class="parts">${PARTS.map(([name,img,desc],i)=>{
-      const price=t.price(i), bought=s.kit & (1<<i), opens=t.unlock(i), locked=s.finished<opens;
+    const t=this.g.t, s=t.state, end=s.finished===8;
+    const extra=end&&this.special, enabled=t.fittings;
+    const group=extra?PARTS.slice(10):PARTS.slice(0,10);
+    return `${end?`<div class="choices shop-index">
+        <button data-action="stock" aria-pressed="${!extra}">Parts · ${bits(s.kit&1023)}/10</button>
+        <button data-action="fittings" aria-pressed="${extra}">Fittings · ${bits(s.kit>>10)}/4</button>
+      </div>`:''}
+      ${extra?'<p class="route-tip">Punch a special service ticket, buy the fitting, then position the cars to switch it on.</p>':''}
+      <div class="parts">${group.map(([name,img,desc],slot)=>{
+      const i=extra?slot+10:slot;
+      const price=t.price(i), bought=s.kit & (1<<i), locked=!t.available(i);
+      const key=extra?TRIALS[slot+1][0]:'Leg '+t.unlock(i);
+      const status=extra&&enabled&(1<<i)?'Active':'Fitted';
+      const badge=bought?icon('check',18)+' '+status:locked?icon('lock',17)+(extra?'': ' '+key):icon('fruit',17)+price;
       return `<button data-action="buy-${i}" class="part ${bought?'fitted':''}" aria-disabled="${!!(bought||locked||s.bank<price)}">
-       ${icon(img,26)}<span><b>${name}</b><small>${desc}</small></span>
-       <em>${bought?icon('check',18)+' Fitted':locked?icon('lock',17)+' Leg '+opens:icon('fruit',17)+price}</em></button>`;
+       ${icon(img,26)}<span><b>${name}</b>
+       ${extra?`<small class="condition">${locked?'Needs '+key:bought&&status!=='Active'?'Change the car order':key}</small>`:''}
+       <small>${desc}</small></span><em>${badge}</em></button>`;
       }).join('')}</div>`;
   }
   brief() {
     const g=this.g,t=g.t,s=t.state;
+    if(this.expressSelected) {
+      const [name,goal]=TRIALS[this.challenge]||['Seed Express #'+this.seed,BRIEF[8]];
+      const lighting=LIGHTS[lightFor(this.seed,this.challenge)];
+      return `<div class="brief">
+        <div class="eyebrow">Express · 2,220 m · ${lighting}</div>
+        <h2>${name}</h2><p>${goal}</p>
+      </div>`;
+    }
     const i=this.district??Math.min(7,s.finished);
     return `<div class="brief">
       <div class="eyebrow">${title(i)}</div>
@@ -275,28 +302,41 @@ export class Menu {
       ${icon(s.medals&(1<<i)?'star':i<s.finished?'check':i===s.finished?'next':'lock',20)}</button>`).join('')}</div>
       ${this.brief()}`;
   }
+  keypad() {
+    return this.ticket('Choose a seed','Seed Express · 0001 to 9999',`
+      <div class="punchboard">
+        <div class="seed-read" role="status" aria-label="Route seed">${this.digits.padEnd(4,'–')}</div>
+        <div class="digits">
+          ${[1,2,3,4,5,6,7,8,9,'Clear',0,'Erase'].map(n=>
+            button(typeof n==='number'?'digit-'+n:n==='Erase'?'rub':'clear',String(n),'','',n===1?'data-main':'')
+          ).join('')}
+        </div>
+      </div>`,footerBack+button('accept','Use seed','check','hot'),'keypad',false);
+  }
   expressPage() {
     const {t,book}=this.g,s=t.state;
     const best=book.records[this.seed],all=s.best_ticks;
     const selected=this.challenge;
     return `<div class="express-grid">
       <div>
-        <p class="eyebrow">Four forks · 2,220 metres</p>
+        <p class="eyebrow">Four forks · 2,220 m · ${LIGHTS[lightFor(this.seed,selected)]}</p>
         <h2>Seed Express</h2>
         <div class="seed-picker">
           ${roundButton('seed-down','minus','Previous seed')}
-          <button class="seed-value" data-action="shuffle" title="Random seed">${icon('dice',23)} ${String(this.seed).padStart(4,'0')}</button>
+          <button class="seed-value" data-action="number" title="Enter a seed">${String(this.seed).padStart(4,'0')} <small>Enter seed</small></button>
           ${roundButton('seed-up','plus','Next seed')}
+          ${roundButton('shuffle','dice','Random seed')}
         </div>
         <p>${best?'Best on this seed · '+timeOf(best):'A new time to set. Tap the dice to shuffle.'}</p>
         ${all?'<p>Fastest · '+timeOf(all)+' on #'+s.best_seed+'</p>':''}
+        <p>Each special unlocks a fitting and pays 20 extra fruit on its first punch.</p>
         ${selected?button('no-trial','Use seed','ticket','sea'):'<div class="chip special">'+icon('check',16)+' Seed selected</div>'}
       </div>
       <div><p class="eyebrow">Special services · ${bits(s.stamps&15)}/4</p>
         ${TRIALS.slice(1).map(([title,goal],i)=>`
           <button class="log-item trial" data-action="trial-${i+1}" aria-pressed="${selected===i+1}">
            ${icon(s.stamps&(1<<i)?'star':'ticket',22)}
-           <span>${title}<small>${goal}</small></span></button>`).join('')}
+           <span>${title}<small>${goal}</small><small class="condition">${PARTS[i+10][0]}${s.stamps&(1<<i)?' unlocked':''}</small></span></button>`).join('')}
       </div>
     </div>`;
   }
@@ -305,7 +345,7 @@ export class Menu {
     const panes=[['cars','Cars','train'],['shop','Upgrades','wrench'],['route','Route','map']];
     if(s.finished===8)panes.push(['express','Express','ticket']);
     const dest=this.district??Math.min(s.finished,7);
-    const action=active==='express'?(this.challenge?TRIALS[this.challenge][0]:'Express #'+this.seed):'To '+STOPS[dest];
+    const action=this.expressSelected?(this.challenge?TRIALS[this.challenge][0]:'Express #'+this.seed):'To '+STOPS[dest];
     const body=`<div class="shed-nav">${panes.map(([id,name,img])=>`
       <button data-action="tab-${id}" aria-pressed="${active===id}">${icon(img,19)}${name}</button>`).join('')}
       <div class="bank">${icon('fruit',22)} ${s.bank}<span> fruit</span></div>

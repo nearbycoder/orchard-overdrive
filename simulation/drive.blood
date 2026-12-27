@@ -77,7 +77,9 @@ priv fn auto_cars(mut e: Engine) {
             e.signal |= 16384
         }
     }
-    if has(e.kit, 1) && e.water > 0 && e.tick % 210 == 0 && e.sprinkler == 0 {
+    let drip = has(e.kit, 1) && e.tick % 210 == 0
+    let pump = e.tick % 210 == 105 && working(e, 10)
+    if (drip || pump) && e.water > 0 && e.sprinkler == 0 {
         irrigate(mut e)
         e.signal |= 512
     }
@@ -176,6 +178,13 @@ priv fn incident(mut e: Engine, p: Post, i: i32) {
             charge_up(mut e, 6)
         }
         if p.kind == 5 { e.fruit += 1 }
+        if (p.kind == 5 || has(e.signal, 5)) && working(e, 12) {
+            let gain = std.num.min(24, (232 * 216 - e.lead) / 216)
+            if gain > 0 {
+                e.lead += gain * 216
+                e.signal |= 131072
+            }
+        }
     } else {
         e.signal |= 64
         e.hits += 1
@@ -237,7 +246,7 @@ priv fn forces(mut e: Engine, keys: i32) {
         e.throttle = 0
         e.boost = 0
     }
-    let top: i32 = if has(e.kit, 6) { 146 } else { 136 }
+    let top: i32 = if working(e, 13) { 154 } else if has(e.kit, 6) { 146 } else { 136 }
     let aiming = if e.throttle == 1 { top } else { 84 }
     let crosswind = ((e.tick + e.stage * 37) % 300 - 150)
     e.wind = (abs_i(crosswind) - 75) / 5
