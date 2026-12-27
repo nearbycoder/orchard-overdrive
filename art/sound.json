@@ -1,0 +1,421 @@
+{
+  "sunrun": {
+    "seconds": 80,
+    "caption": {
+      "description": "An entirely original instrumental soundtrack for an exhilarating sunlit train chase across a broad salt desert. Propulsive, toe-tapping Western swing train shuffle at 144 BPM, 4/4. Start immediately on a solid downbeat. An insistent double bass walking and a woody brushed snare mimic racing wheels under an agile, playful clean electric guitar in bright sixths. A muted cornet gives a buoyant three-note answer. Sweeping sense of forward motion, a little grit in the lower guitar. Intimate acoustic band, vintage ribbon-mic warmth, clear stereo, lively dynamics, no crowd, no voice or vocals, no train effects. Keep a rock steady pulse and a natural looping turnaround.",
+      "genres": [
+        "Western swing",
+        "instrumental surf",
+        "roots jazz"
+      ],
+      "instruments": [
+        "baritone electric guitar",
+        "double bass",
+        "brush drums",
+        "cornet",
+        "mandolin"
+      ]
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 26.7,
+        "description": "Punchy melodic guitar theme, rhythmic choppy strums and bouncing bass immediately in motion."
+      },
+      {
+        "start": 26.7,
+        "end": 53.3,
+        "description": "A restless minor key middle over the same pounding shuffle, cornet and mandolin trading short phrases."
+      },
+      {
+        "start": 53.3,
+        "end": 80,
+        "description": "Guitar theme returns wide and bright, a quick ascending turnaround back to the first downbeat, drums driving through the loop seam, no fade."
+      }
+    ]
+  },
+  "homebound": {
+    "seconds": 72,
+    "caption": {
+      "description": "Entirely original cinematic instrumental score for a thrilling dash by train through a sandstorm to save a frontier orchard. Relentless 160 BPM swing rhythm in four, an urgent minor mode descending bassline, the sound of big storm clouds and sun finally breaking through, a memorable bittersweet theme. Low twang guitar trading with bright bowed fiddle over a locomotive-like brushed snare, hand-muted guitar chucks and bouncy double bass. Precise studio recording with warm texture, lively dynamics, no vocals, no foley, no crowd. Even pulse for looping."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 24,
+        "description": "Instant momentum, minor-key instrumental chase, short percussive riffs answering low string runs."
+      },
+      {
+        "start": 24,
+        "end": 48,
+        "description": "Urgent key change, fiddle soars over staccato guitar, insistent accents."
+      },
+      {
+        "start": 48,
+        "end": 72,
+        "description": "A triumphant soaring major answer, roots band in full swing and back to a tense looping turnaround on the downbeat."
+      }
+    ]
+  },
+  "yard": {
+    "seconds": 48,
+    "caption": {
+      "description": "Instrumental interlude for an orchard train taking a breather. Relaxed sunny acoustic Western swing in 4/4 at 100 BPM, skipping acoustic guitar strums, walking upright bass, playful pizzicato fiddle and tiny answers on an old upright piano. Warm close band sound, a little swing to the off beat, spare airy arrangement with space for stories. A cheerful, unhurried, quietly optimistic melody. Immediate start, repeatable turnaround at end, no vocals or environmental sound."
+    }
+  },
+  "trailer": {
+    "seconds": 48,
+    "caption": {
+      "description": "Original instrumental trailer score for a colorful hand-painted arcade game about the last orchard train hurtling over a salt flat. Sparse opening into a propulsive acoustic train shuffle at 150 BPM in 4/4. A high twangy surf guitar hook paired with a warm cornet response, bright mandolin comping, tight upright bass and brush drums clicking like steel wheels. Playful and exhilarating with a brief emotional hush, then a soaring hopeful fanfare. Leave a clear center for later narration. Polished wide stereo, clean acoustic dynamics, absolutely no vocals, speech or sound effects."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 4.8,
+        "description": "The first bars tick like wheels. Spare palm muted notes, brushes and a rising pickup."
+      },
+      {
+        "start": 4.8,
+        "end": 20.8,
+        "description": "Full band bursts in, fast original swinging call and response."
+      },
+      {
+        "start": 20.8,
+        "end": 28.8,
+        "description": "Melodic minor bridge, drop to gentle bass and spare guitar just for the last bar."
+      },
+      {
+        "start": 28.8,
+        "end": 43.2,
+        "description": "Audacious brass and guitar return in a soaring major chorus, drums driving home."
+      },
+      {
+        "start": 43.2,
+        "end": 48,
+        "description": "Two punchy closing accents, decisive final major sixth chord, let ring and fall silent."
+      }
+    ]
+  },
+  "rails": {
+    "seconds": 15,
+    "caption": {
+      "description": "Close, crisp stereo field recording from a moving steam train just behind the locomotive. A continuous loop of paired steel rail clacks, subdued steam chuff every second beat, wooden sleeper rumble, very slight air rush. Steady fast running, constant level from the first frame to the last, mechanical rhythm, dry clear detail, no whistle, no voices, no music."
+    }
+  },
+  "wind": {
+    "seconds": 17,
+    "caption": {
+      "description": "Desert dust storm rushing over the roof of a metal railway carriage, wind drawing sand over the roof in waves, low distant rolling thunder of a dust front with tiny grains tapping on glass and dry whistling gusts. Continuous even outdoor ambience recorded at a sheltered window, no birds, no speech, seamless loop, no music."
+    }
+  },
+  "workshop": {
+    "seconds": 25,
+    "caption": {
+      "description": "A sound effects library for a cheerful handmade train game. Individual crisp realistic foley, recorded up close and dry, with clean silence between each sound. No voices, no singing, no background ambience or music. Follow the cue sheet exactly."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 3,
+        "description": "A bright, heroic old steam train whistle, one short then one long hoot, decay to quiet."
+      },
+      {
+        "start": 3,
+        "end": 5,
+        "description": "Mechanical switch lever pulled back and clanked forward with a decisive metallic thunk."
+      },
+      {
+        "start": 5,
+        "end": 8,
+        "description": "Compressed air brake hiss and rising wheel squeal ending abruptly."
+      },
+      {
+        "start": 8,
+        "end": 10,
+        "description": "One bouncy watery balloon pop, big clear splash."
+      },
+      {
+        "start": 10,
+        "end": 12,
+        "description": "Spring loaded hose launching, a soft elastic twang and rushing spray."
+      },
+      {
+        "start": 12,
+        "end": 14,
+        "description": "One ringing bicycle bell ding with a delicate clean tail."
+      },
+      {
+        "start": 14,
+        "end": 16,
+        "description": "Two ripe apples falling with hollow wood knocks into a fruit crate."
+      },
+      {
+        "start": 16,
+        "end": 18,
+        "description": "A hard metallic crunch and brief rattle of glass, sharp impact."
+      },
+      {
+        "start": 18,
+        "end": 20,
+        "description": "A rapidly passing post, single pitched whoosh from right to left."
+      },
+      {
+        "start": 20,
+        "end": 22,
+        "description": "Ticket punch clicking shut on thick paper with a crisp double snap."
+      },
+      {
+        "start": 22,
+        "end": 25,
+        "description": "A merry three note rising glockenspiel flourish with a soft bell resonance fading all the way to silence."
+      }
+    ]
+  },
+  "saltsmack": {
+    "seconds": 2.5,
+    "caption": {
+      "description": "A fast moving railway carriage strikes a wooden barrier in a burst of salt and half a second of metal clatter. One expressive close-miked impact, sharp snap, deep hollow clunk, glass rattling in metal frames, brief decay into silence. No voice, no music."
+    }
+  },
+  "fruit": {
+    "seconds": 2.5,
+    "caption": {
+      "description": "A clean close-up foley recording of three fresh apples dropping into a small wooden fruit crate. Chunky resonant wooden knocks with a little leafy rattle starting immediately and trailing to silence. A tactile arcade reward effect. Silence behind, no voices."
+    }
+  },
+  "water": {
+    "seconds": 3,
+    "caption": {
+      "description": "A close-mic satisfying bright water slosh with clear bubbles and a soft resonant plop. A water hose spurts out, water jets in an arc and splashes into a glass jug. High definition isolated foley. No speech, no music."
+    }
+  },
+  "bloom": {
+    "seconds": 4,
+    "caption": {
+      "description": "A short, bright celebratory game victory sting. Four sparkly glockenspiel notes ascending quickly over a joyful strummed mandolin accent, resolving on a warm sustained bell chord. Start right away and ring out to silence. Isolated clean recording, instrumental, no speech."
+    }
+  },
+  "paper": {
+    "seconds": 2.2,
+    "caption": {
+      "description": "Sharp dry close up foley of an old railway ticket punch snapping shut on heavy paper, a quick click-clack and a small paper rustle. One decisive double click with brief decay, quiet background, no speech."
+    }
+  },
+  "lift": {
+    "seconds": 3,
+    "caption": {
+      "description": "Single thrilling compressed-air power boost, turbine spinning up with a rising metallic whine and a massive rushing blast of steam. Short arcade vehicle sound with low end, tightly recorded, no music, no speech. Fade to quiet at end."
+    }
+  },
+  "bell": {
+    "seconds": 2.4,
+    "caption": {
+      "description": "A single sharp bright little brass train conductor's bell ding right at the start, with an antique resonant metallic decay on a perfectly silent background. An isolated diegetic arcade notification, one clean note, no voices."
+    }
+  },
+  "nell": {
+    "caption": {
+      "description": "Separate lines for a character in an illustrated adventure. Speak to a longtime friend standing beside you, quick and natural, responding to what they just did. From easy teasing to the moment the freight labels reveal the people left behind, then joy on coming home. Keep consistent close studio mic placement, projection and tone, crisp intelligibility and generous clean silence between each independent line.",
+      "language": "English"
+    },
+    "seconds": 51,
+    "transcript": [
+      {
+        "start": 0.4,
+        "end": 2.4,
+        "text": "[grinning, calling to the crew] Hang on to your fruit!"
+      },
+      {
+        "start": 3.5,
+        "end": 5.8,
+        "text": "[delighted] Got a cloud on a string!"
+      },
+      {
+        "start": 7,
+        "end": 9.6,
+        "text": "[wonder] That pear tree's making rain."
+      },
+      {
+        "start": 11,
+        "end": 13.9,
+        "text": "[puzzled and amused] Hey, when did we get a flywheel?"
+      },
+      {
+        "start": 15.1,
+        "end": 17.1,
+        "text": "[urgent] Brake! She's leaning!"
+      },
+      {
+        "start": 18.5,
+        "end": 21.5,
+        "text": "[quiet realization] Those tags have addresses."
+      },
+      {
+        "start": 23,
+        "end": 25.5,
+        "text": "[sudden resolve] Then turn us around."
+      },
+      {
+        "start": 27,
+        "end": 29.4,
+        "text": "[cheering] First one in the ground!"
+      },
+      {
+        "start": 31,
+        "end": 33.5,
+        "text": "[amazed] Bram, look at the salt!"
+      },
+      {
+        "start": 35,
+        "end": 36.8,
+        "text": "[teasing] One more lap?"
+      },
+      {
+        "start": 38,
+        "end": 40.2,
+        "text": "[light, reassuring] I can fix that."
+      },
+      {
+        "start": 41.5,
+        "end": 44.5,
+        "text": "[caution] Dust on the windows. Step on it!"
+      },
+      {
+        "start": 46,
+        "end": 49.5,
+        "text": "[warm, wry] You always bring a pie."
+      }
+    ],
+    "preset": "VoiceCaster — Tess, Alberta seasonal attendant"
+  },
+  "bram": {
+    "caption": {
+      "description": "Separate lines for a character in an illustrated adventure. Speak to a longtime friend standing beside you, quick and natural, responding to what they just did. From easy teasing to the moment the freight labels reveal the people left behind, then joy on coming home. Keep consistent close studio mic placement, projection and tone, crisp intelligibility and generous clean silence between each independent line.",
+      "language": "English"
+    },
+    "seconds": 56,
+    "transcript": [
+      {
+        "start": 0.5,
+        "end": 3.8,
+        "text": "[fondly teasing] Easy, Nell. Those are passengers."
+      },
+      {
+        "start": 5,
+        "end": 7.8,
+        "text": "[coaching] Pull the blue ones down."
+      },
+      {
+        "start": 9,
+        "end": 12.4,
+        "text": "[calmly] A gentle squeeze before the bend."
+      },
+      {
+        "start": 14,
+        "end": 17.1,
+        "text": "[relieved, amused] I call that a close shave."
+      },
+      {
+        "start": 18.8,
+        "end": 22.2,
+        "text": "[deadpan] Apricots. Good with anything."
+      },
+      {
+        "start": 24,
+        "end": 27.5,
+        "text": "[regretfully] We ran right past those towns."
+      },
+      {
+        "start": 29,
+        "end": 31.9,
+        "text": "[incredulous] Right back through the storm?"
+      },
+      {
+        "start": 33.3,
+        "end": 36.3,
+        "text": "[warm, encouraging] Give 'em roots, Nell."
+      },
+      {
+        "start": 38,
+        "end": 41.6,
+        "text": "[softly moved] Used to be my front yard."
+      },
+      {
+        "start": 43,
+        "end": 45.5,
+        "text": "[mischief] I'll bring a pie."
+      },
+      {
+        "start": 47,
+        "end": 50.6,
+        "text": "[satisfied] Smooth as butter on a hot pan."
+      },
+      {
+        "start": 52,
+        "end": 54.7,
+        "text": "[alert] Crosswind! Hold her steady."
+      }
+    ],
+    "preset": "VoiceCaster — Malcolm, Chicago conductor"
+  },
+  "narrator": {
+    "caption": {
+      "description": "A distinctive theatrical but sincere trailer read with a reporter's sense of discovery. Treat the pause before the pears as a wink to the listener. The question in the middle is personal. Then get swept up in the action. Full clear spoken words, isolated dry studio recording at a steady microphone distance, clean silence between lines.",
+      "language": "English"
+    },
+    "seconds": 50,
+    "transcript": [
+      {
+        "start": 0.5,
+        "end": 4.5,
+        "text": "[news bulletin, a hint of mischief] The last train across the salt is running late."
+      },
+      {
+        "start": 5.7,
+        "end": 8.5,
+        "text": "[confiding] On account of the pears."
+      },
+      {
+        "start": 10,
+        "end": 13.3,
+        "text": "[building excitement] There's a wall of dust on your heels."
+      },
+      {
+        "start": 14.7,
+        "end": 18,
+        "text": "[urgent] Throw the switch. Ride the bend."
+      },
+      {
+        "start": 19.2,
+        "end": 23.5,
+        "text": "[inviting] And catch a little rain for the orchard on board."
+      },
+      {
+        "start": 25,
+        "end": 29.6,
+        "text": "[slowing, curious] But who's waiting for all that fruit?"
+      },
+      {
+        "start": 31,
+        "end": 34.8,
+        "text": "[with sudden conviction] Take a deep breath, engineer."
+      },
+      {
+        "start": 36,
+        "end": 39.5,
+        "text": "[rallying] We're going back through the storm."
+      },
+      {
+        "start": 41,
+        "end": 44,
+        "text": "[proud, crisp] Orchard Overdrive."
+      },
+      {
+        "start": 45,
+        "end": 48.6,
+        "text": "[smiling] Every tree has a ticket home."
+      }
+    ],
+    "preset": "VoiceCaster — New York 1938 radio news announcer"
+  }
+}

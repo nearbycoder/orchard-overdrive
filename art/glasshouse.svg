@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 182" width="648" height="546">
+<defs>
+  <linearGradient id="teal" x2="0" y2="1"><stop stop-color="#9fd3b2"/><stop offset=".08" stop-color="#3c9c8e"/><stop offset=".28" stop-color="#137678"/><stop offset=".74" stop-color="#0c5559"/><stop offset="1" stop-color="#0b3541"/></linearGradient>
+  <linearGradient id="rib"><stop stop-color="#173339"/><stop offset=".26" stop-color="#26625c"/><stop offset=".62" stop-color="#8fc096"/><stop offset=".93" stop-color="#1b4c48"/></linearGradient>
+  <linearGradient id="glass" x1=".05" y1="0" x2=".09" y2="1"><stop stop-color="#78d3de" stop-opacity=".6"/><stop offset=".33" stop-color="#d9f6fe" stop-opacity=".08"/><stop offset=".79" stop-color="#64e4c0" stop-opacity=".06"/><stop offset="1" stop-color="#0a5c62" stop-opacity=".43"/></linearGradient>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe8a1"/><stop offset=".5" stop-color="#e5a948"/><stop offset=".66" stop-color="#a86335"/><stop offset="1" stop-color="#623634"/></linearGradient>
+  <pattern id="bolts" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1.5" fill="#193a36"/><circle cx="1.6" cy="2.4" r="1" fill="#ffd977"/></pattern>
+  <g id="bay">
+    <path d="M0 114V37Q0 23 13 15H19Q7 21 7 37V114Z" fill="url(#rib)" stroke="#174247" stroke-width="1.25"/>
+    <path d="M5 111V36Q5 24 15 17" fill="none" stroke="#ebc479" stroke-width=".94"/>
+    <path d="M-1 51H9V56H-1ZM-1 96H9V101H-1Z" fill="url(#gold)" stroke="#513e30" stroke-width="1"/>
+  </g>
+  <g id="pane">
+     <path d="M2 112V38Q2 24 13 16H54Q44 23 44 38V112Z" fill="url(#glass)"/>
+     <path d="M34 18H49L5 83V63ZM6 51V39L21 19H29ZM41 33L7 85V90L41 38Z" fill="#c9ffec" opacity=".23"/>
+     <path d="M12 29Q16 21 21 19H36L31 23L21 26Z" fill="#fff6ce" opacity=".7"/>
+  </g>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <!-- Ridge fan, rain gutter, hanging end door -->
+  <path d="M58 18V9H66V18M137 18V10H146V18" fill="#2a5753" stroke="#25363a" stroke-width="2"/>
+  <path d="M47 11Q49 4 65 4Q76 4 78 11ZM126 11Q129 4 144 4Q155 4 157 11Z" fill="url(#teal)" stroke="#163f43" stroke-width="2"/>
+  <path d="M50 9L73 8M130 9L153 8" stroke="#ffdc84" stroke-width="1.7"/>
+  <path d="M184 16Q208 17 208 43V119H178V38Z" fill="#12444e" stroke="#15343a" stroke-width="2"/>
+  <path d="M187 24Q201 24 202 45V110H187Z" fill="#397879" stroke="#abbb89" stroke-width="1.6"/>
+  <path d="M190 38Q196 33 199 41V82H190Z" fill="#173947" stroke="#0c4043" stroke-width="1.5"/>
+  <path d="M192 44L197 39V47L192 54Z" fill="#8cd7ca"/>
+  <path d="M8 117V38Q8 23 24 14H189" fill="none" stroke="#163337" stroke-width="4.6"/>
+  <use href="#pane" x="8"/><use href="#pane" x="51"/><use href="#pane" x="94"/><use href="#pane" x="137"/>
+  <path d="M12 55H181" fill="none" stroke="#174542" stroke-width="1.5"/>
+  <path d="M12 54H181" fill="none" stroke="#ffefa9" stroke-width=".8"/>
+  <use href="#bay" x="6"/><use href="#bay" x="49"/><use href="#bay" x="92"/><use href="#bay" x="135"/><use href="#bay" x="178"/>
+  <path d="M14 30Q19 18 25 17L189 17Q194 17 199 21" fill="none" stroke="#347875" stroke-width="5.5"/>
+  <path d="M19 22L25 16H191" fill="none" stroke="#ffda8a" stroke-width="1.9"/>
+  <path d="M0 139H215V151H198L176 157H36L10 150H0Z" fill="#1a2935" stroke="#182932" stroke-width="1.7"/>
+  <path d="M6 112L208 111L208 143L186 146H6Z" fill="url(#teal)" stroke="#183e44" stroke-width="2.8"/>
+  <path d="M183 114L205 113V141L183 144Z" fill="#113d45"/>
+  <path d="M9 121H178V139H9Z" fill="#136168" stroke="#16484a" stroke-width="1.4"/>
+  <path d="M12 122H179M9 143H183L205 141" stroke="#4aae91" fill="none" stroke-width="2"/>
+  <path d="M7 117H182V128H7Z" fill="url(#bolts)"/>
+  <path d="M53 116V144M95 116V144M138 116V144M181 116V144" stroke="#123d41" stroke-width="5.2"/>
+  <path d="M55 116V142M97 116V142M140 116V142M183 116V142" stroke="#549f86" stroke-width="2.1"/>
+  <path d="M3 110H204V116H3Z" fill="url(#gold)" stroke="#503e2c" stroke-width="1.2"/>
+  <path d="M5 111H203" stroke="#ffdf89" stroke-width="1.4"/>
+  <path d="M13 133H168M42 148H180M68 155H145" fill="none" stroke="#152b37" stroke-width="5.7"/>
+  <path d="M13 132H168M42 147H180M68 154H145" fill="none" stroke="url(#gold)" stroke-width="3.1"/>
+  <g fill="none" stroke="#283638" stroke-width="4">
+    <path d="M4 77V146M21 83V150M4 92H21M4 105H21M4 119H21M4 133H21"/>
+    <path d="M193 87V144M210 82V146M193 98H210M193 111H210M193 124H210M193 137H210"/>
+  </g>
+  <g fill="none" stroke="#e89a42" stroke-width="1.9">
+    <path d="M4 77V146M21 83V150M4 92H21M4 105H21M4 119H21M4 133H21"/>
+    <path d="M193 87V144M210 82V146M193 98H210M193 111H210M193 124H210M193 137H210"/>
+  </g>
+</g></svg>

@@ -1,0 +1,200 @@
+{
+ "fruit": [
+  0.0,
+  2.32,
+  "Nell",
+  "Hang on to your fruit!"
+ ],
+ "cloud": [
+  2.47,
+  2.62,
+  "Nell",
+  "Got a cloud on a string!"
+ ],
+ "pear": [
+  5.24,
+  2.92,
+  "Nell",
+  "That pear tree's making rain."
+ ],
+ "flywheel": [
+  8.31,
+  3.22,
+  "Nell",
+  "Hey, when did we get a flywheel?"
+ ],
+ "lean": [
+  11.68,
+  2.32,
+  "Nell",
+  "Brake! She's leaning!"
+ ],
+ "tags": [
+  14.15,
+  3.32,
+  "Nell",
+  "Those tags have addresses."
+ ],
+ "turn": [
+  17.62,
+  2.82,
+  "Nell",
+  "Then turn us around."
+ ],
+ "first": [
+  20.59,
+  2.72,
+  "Nell",
+  "First one in the ground!"
+ ],
+ "salt": [
+  23.46,
+  2.82,
+  "Nell",
+  "Bram, look at the salt!"
+ ],
+ "lap": [
+  26.43,
+  2.12,
+  "Nell",
+  "One more lap?"
+ ],
+ "fix": [
+  28.7,
+  2.52,
+  "Nell",
+  "I can fix that."
+ ],
+ "dust": [
+  31.37,
+  3.32,
+  "Nell",
+  "Dust on the windows. Step on it!"
+ ],
+ "always": [
+  34.84,
+  3.82,
+  "Nell",
+  "You always bring a pie."
+ ],
+ "passengers": [
+  38.81,
+  3.62,
+  "Bram",
+  "Easy, Nell. Those are passengers."
+ ],
+ "blue": [
+  42.58,
+  3.12,
+  "Bram",
+  "Pull the blue ones down."
+ ],
+ "squeeze": [
+  45.85,
+  3.72,
+  "Bram",
+  "A gentle squeeze before the bend."
+ ],
+ "shave": [
+  49.72,
+  3.42,
+  "Bram",
+  "I call that a close shave."
+ ],
+ "apricots": [
+  53.29,
+  3.72,
+  "Bram",
+  "Apricots. Good with anything."
+ ],
+ "towns": [
+  57.16,
+  3.82,
+  "Bram",
+  "We ran right past those towns."
+ ],
+ "storm": [
+  61.13,
+  3.22,
+  "Bram",
+  "Right back through the storm?"
+ ],
+ "roots": [
+  64.5,
+  3.32,
+  "Bram",
+  "Give 'em roots, Nell."
+ ],
+ "yard": [
+  67.97,
+  3.92,
+  "Bram",
+  "Used to be my front yard."
+ ],
+ "pie": [
+  72.04,
+  2.82,
+  "Bram",
+  "I'll bring a pie."
+ ],
+ "smooth": [
+  75.01,
+  3.92,
+  "Bram",
+  "Smooth as butter on a hot pan."
+ ],
+ "wind": [
+  79.08,
+  3.02,
+  "Bram",
+  "Crosswind! Hold her steady."
+ ],
+ "whistle": [
+  0.0,
+  2.21
+ ],
+ "switch": [
+  2.37,
+  1.4
+ ],
+ "brake": [
+  3.93,
+  1.03
+ ],
+ "pop": [
+  5.12,
+  1.17
+ ],
+ "hose": [
+  6.45,
+  1.45
+ ],
+ "pick": [
+  8.06,
+  0.83
+ ],
+ "bell": [
+  9.05,
+  0.83
+ ],
+ "stamp": [
+  10.04,
+  0.63
+ ],
+ "impact": [
+  10.83,
+  1.63
+ ],
+ "lift": [
+  12.62,
+  1.47
+ ],
+ "slosh": [
+  14.25,
+  2.95
+ ],
+ "bloom": [
+  17.36,
+  3.57
+ ]
+}
