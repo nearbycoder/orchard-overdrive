@@ -1,0 +1,250 @@
+namespace orchard
+
+// Coordinates are metres from departure. Signed lane N belongs to turnout N,
+// positive for the upper line and negative for the low line. A zero lane is
+// common rail. Every branch runs for 240 m before the two tracks rejoin.
+@repr(C) @derive(Copy, Default)
+pub struct Post {
+    x: i32
+    kind: i32
+    lane: i32
+    value: i32
+}
+
+priv fn rain(x: i32, lane: i32) -> Post { Post { x, kind: 1, lane, value: 0 } }
+priv fn bend(x: i32, lane: i32, value: i32) -> Post { Post { x, kind: 2, lane, value } }
+priv fn fork_at(x: i32, lane: i32, value: i32) -> Post { Post { x, kind: 3, lane, value } }
+priv fn gust(x: i32, lane: i32, value: i32) -> Post { Post { x, kind: 4, lane, value } }
+priv fn gap(x: i32, lane: i32, value: i32) -> Post { Post { x, kind: 5, lane, value } }
+priv fn gate(x: i32, lane: i32, value: i32) -> Post { Post { x, kind: 6, lane, value } }
+priv fn plot(x: i32, value: i32) -> Post { Post { x, kind: 7, lane: 0, value } }
+
+pub fn span(stage: i32) -> i32 {
+    match stage {
+        0 => 1160, 1 => 1440, 2 => 1660, 3 => 1930,
+        4 => 1930, 5 => 1660, 6 => 1440, 7 => 1160,
+        _ => 2220,
+    }
+}
+
+// The run out. A quiet first mile teaches the scoop before the first curve.
+// Turnout boards: 0 rain / bend, 1 rain / gust, 2 bend / jump,
+// 3 jump / gate, 4 gust / rain, 5 gate / bend.
+priv fn chalk(i: i32) -> Post {
+    match i {
+        0 => rain(78, 0),
+        1 => rain(178, 0),
+        2 => bend(355, 0, 84),
+        3 => rain(450, 0),
+        4 => fork_at(610, 1, 0),
+        5 => rain(681, 1),
+        6 => bend(743, -1, 74),
+        7 => rain(778, 1),
+        8 => rain(883, 0),
+        9 => bend(1005, 0, 71),
+        10 => rain(1090, 0),
+        _ => Post.default(),
+    }
+}
+
+priv fn needle(i: i32) -> Post {
+    match i {
+        0 => rain(92, 0),
+        1 => gust(236, 0, 92),
+        2 => rain(318, 0),
+        3 => fork_at(440, 1, 1),
+        4 => rain(501, 1),
+        5 => gust(551, -1, 80),
+        6 => rain(604, 1),
+        7 => rain(705, 0),
+        8 => bend(823, 0, 68),
+        9 => fork_at(1002, 2, 4),
+        10 => rain(1064, -2),
+        11 => gust(1122, 2, 86),
+        12 => rain(1175, -2),
+        13 => rain(1272, 0),
+        14 => bend(1355, 0, 80),
+        _ => Post.default(),
+    }
+}
+
+priv fn bellwater(i: i32) -> Post {
+    match i {
+        0 => rain(75, 0),
+        1 => gap(246, 0, 104),
+        2 => rain(311, 0),
+        3 => fork_at(445, 1, 2),
+        4 => rain(520, 1),
+        5 => bend(565, 1, 65),
+        6 => gap(565, -1, 110),
+        7 => rain(615, -1),
+        8 => rain(718, 0),
+        9 => gust(830, 0, 84),
+        10 => rain(909, 0),
+        11 => fork_at(1052, 2, 3),
+        12 => rain(1112, -2),
+        13 => gap(1178, 2, 108),
+        14 => gate(1178, -2, 56),
+        15 => rain(1229, 2),
+        16 => rain(1330, 0),
+        17 => bend(1458, 0, 64),
+        18 => rain(1557, 0),
+        _ => Post.default(),
+    }
+}
+
+priv fn crown(i: i32) -> Post {
+    match i {
+        0 => rain(72, 0),
+        1 => bend(200, 0, 74),
+        2 => rain(284, 0),
+        3 => fork_at(402, 1, 3),
+        4 => rain(473, 1),
+        5 => gap(528, 1, 115),
+        6 => gate(528, -1, 58),
+        7 => rain(592, -1),
+        8 => gust(742, 0, 83),
+        9 => rain(826, 0),
+        10 => fork_at(940, 2, 5),
+        11 => rain(1006, 2),
+        12 => gate(1052, 2, 54),
+        13 => bend(1052, -2, 62),
+        14 => rain(1118, 2),
+        15 => rain(1214, 0),
+        16 => gap(1368, 0, 118),
+        17 => rain(1450, 0),
+        18 => fork_at(1552, 3, 0),
+        19 => rain(1622, 3),
+        20 => bend(1672, -3, 69),
+        21 => rain(1721, 3),
+        22 => rain(1860, 0),
+        _ => Post.default(),
+    }
+}
+
+// Back through the same districts with the addresses finally showing.
+// The old junctions are approached from the other end. The train carries
+// a separate nursery tank, so thirsty fruit can never strand a delivery.
+priv fn crown_back(i: i32) -> Post {
+    match i {
+        0 => rain(74, 0),
+        1 => fork_at(188, 1, 2),
+        2 => rain(249, 1),
+        3 => bend(302, 1, 70),
+        4 => gap(302, -1, 106),
+        5 => rain(360, -1),
+        6 => gust(506, 0, 86),
+        7 => rain(592, 0),
+        8 => gate(745, 0, 58),
+        9 => rain(819, 0),
+        10 => fork_at(960, 2, 1),
+        11 => rain(1024, 2),
+        12 => gust(1081, -2, 84),
+        13 => rain(1133, 2),
+        14 => gap(1312, 0, 106),
+        15 => rain(1402, 0),
+        16 => bend(1512, 0, 62),
+        17 => rain(1625, 0),
+        18 => plot(1800, 0),
+        _ => Post.default(),
+    }
+}
+
+priv fn bellwater_back(i: i32) -> Post {
+    match i {
+        0 => rain(81, 0),
+        1 => gate(222, 0, 55),
+        2 => rain(321, 0),
+        3 => fork_at(421, 1, 3),
+        4 => rain(485, -1),
+        5 => gap(551, 1, 116),
+        6 => gate(551, -1, 51),
+        7 => rain(602, 1),
+        8 => plot(755, 0),
+        9 => gust(905, 0, 78),
+        10 => rain(978, 0),
+        11 => fork_at(1080, 2, 2),
+        12 => rain(1142, 2),
+        13 => bend(1208, 2, 69),
+        14 => gap(1208, -2, 113),
+        15 => rain(1270, -2),
+        16 => rain(1391, 0),
+        17 => plot(1535, 88),
+        _ => Post.default(),
+    }
+}
+
+priv fn needle_back(i: i32) -> Post {
+    match i {
+        0 => rain(77, 0),
+        1 => gust(195, 0, 78),
+        2 => rain(247, 0),
+        3 => fork_at(332, 1, 4),
+        4 => rain(404, -1),
+        5 => gust(451, 1, 73),
+        6 => rain(504, -1),
+        7 => plot(618, 84),
+        8 => gap(788, 0, 110),
+        9 => rain(850, 0),
+        10 => fork_at(950, 2, 5),
+        11 => rain(1015, 2),
+        12 => gate(1070, 2, 54),
+        13 => bend(1070, -2, 65),
+        14 => rain(1124, 2),
+        15 => plot(1314, 74),
+        _ => Post.default(),
+    }
+}
+
+priv fn chalk_back(i: i32) -> Post {
+    match i {
+        0 => rain(70, 0),
+        1 => gap(214, 0, 114),
+        2 => plot(340, 0),
+        3 => fork_at(470, 1, 2),
+        4 => rain(530, 1),
+        5 => bend(590, 1, 64),
+        6 => gap(590, -1, 116),
+        7 => rain(656, -1),
+        8 => plot(751, 86),
+        9 => gust(884, 0, 74),
+        10 => rain(936, 0),
+        11 => plot(1060, 60),
+        _ => Post.default(),
+    }
+}
+
+// Seeded expresses each have four junctions. Every six-post cell has a
+// guaranteed clear braking distance and the same entry/exit safety margin.
+priv fn express(i: i32, seed: i32) -> Post {
+    if i < 0 || i >= 28 { return Post.default() }
+    let cell = i / 7
+    let lane = cell + 1
+    let base = 538 * cell
+    let salt = ((seed * (37 + cell * 32) + 711 * lane) % 10007) % 121
+    let mode = (salt + seed / (lane * 3)) % 3
+    let weight = salt % 11
+    match i % 7 {
+        0 => rain(base + 70, 0),
+        1 => fork_at(base + 174, lane, if mode == 0 { 3 } else { 2 }),
+        2 => rain(base + 233, lane),
+        3 => if mode == 0 { gap(base + 295, lane, 109 + weight) } else { bend(base + 295, lane, 61 + weight) },
+        4 => if mode == 0 { gate(base + 295, -lane, 54 + weight) } else { gap(base + 295, -lane, 107 + weight) },
+        5 => rain(base + 348, -lane),
+        _ => if mode == 2 { gate(base + 477, 0, 59 + weight) } else { gust(base + 477, 0, 74 + weight) },
+    }
+}
+
+pub fn post_at(stage: i32, i: i32, seed: i32) -> Post {
+    match stage {
+        0 => chalk(i),
+        1 => needle(i),
+        2 => bellwater(i),
+        3 => crown(i),
+        4 => crown_back(i),
+        5 => bellwater_back(i),
+        6 => needle_back(i),
+        7 => chalk_back(i),
+        _ => express(i, seed),
+    }
+}

@@ -1,0 +1,44 @@
+namespace orchard
+
+// Only accept save images with the expected layout and bounded arithmetic.
+// An invalid local save must never let the host call a shift or an index
+// with values from an older build.
+@export("orchard_valid")
+pub fn valid(e: Engine) -> i32 {
+    if e.schema != 4 || e.status < 0 || e.status > 5 { return 0 }
+    if e.finished < 0 || e.finished > 8 || e.stage < 0 || e.stage > e.finished { return 0 }
+    if e.cars != std.num.min(5, e.finished + 1) || e.order < 1 || e.order > 54321 { return 0 }
+    if e.kit < 0 || e.kit > 63 || e.bank < 0 || e.bank > 999999 { return 0 }
+    if e.gardens < 0 || e.gardens > 8 || e.total_rain < 0 || e.total_rain > 9999999 { return 0 }
+    if e.runs < 0 || e.runs > 999999 || e.medals < 0 || e.medals > 511 { return 0 }
+    if e.difficulty < 0 || e.difficulty > 2 || e.assists < 0 || e.assists > 7 { return 0 }
+    if e.seed < 1 || e.seed > 9999 || e.best_seed < 0 || e.best_seed > 9999 { return 0 }
+    if e.best_ticks < 0 || e.best_ticks > 10000000 { return 0 }
+    let order = e.order
+    let n: i32 = 1
+    while n <= e.cars {
+        if where_is(e, n) < 0 { return 0 }
+        order /= 10
+        n += 1
+    }
+    if order != 0 { return 0 }
+    if e.status == 0 { return 1 }
+    if e.tick < 0 || e.tick > 10000000 || e.speed < 28 || e.speed > 161 { return 0 }
+    if e.distance < 0 || e.distance > span(e.stage) * 216 + 161 { return 0 }
+    if e.throttle < 0 || e.throttle > 1 || e.braking < 0 || e.braking > e.tick { return 0 }
+    if e.transfer < -150 || e.transfer > 150 || e.sway < -180 || e.sway > 180 { return 0 }
+    if e.sway_v < -160 || e.sway_v > 160 || e.wind < -96 || e.wind > 96 { return 0 }
+    if e.lead < -12000 || e.lead > 232 * 216 || e.hull < 0 || e.hull > max_hull(e) { return 0 }
+    if e.water < 0 || e.water > 6 || e.boost < 0 || e.boost > 240 || e.charge < 0 || e.charge > 100 { return 0 }
+    if e.route < 0 || e.route > 15 || e.flags < 0 || e.flags >= bit(28) { return 0 }
+    if e.fruit < 0 || e.fruit > 999999 || e.caught < 0 || e.caught > 28 { return 0 }
+    if e.close < 0 || e.close > 28 || e.perfect < 0 || e.perfect > e.caught { return 0 }
+    if e.hits < 0 || e.hits > 28 || e.planted < 0 || e.planted > 3 { return 0 }
+    if e.sprinkler < 0 || e.sprinkler > 28 || e.active < 0 || e.active >= e.cars { return 0 }
+    if e.pulsed < -1 || e.pulsed >= e.cars || e.hose < 0 || e.hose > 24 { return 0 }
+    if e.kite < 0 || e.kite > 420 || e.jolt < 0 || e.jolt > 32 || e.jump < 0 || e.jump > 51 { return 0 }
+    if e.target < -1 || e.target > 27 || e.served < -1 || e.served > 27 { return 0 }
+    if e.attempts < 0 || e.attempts > 99999 || e.newcomer < 0 || e.newcomer > 5 { return 0 }
+    if e.status == 5 && post_at(e.stage, e.target, e.seed).kind != 7 { return 0 }
+    1
+}

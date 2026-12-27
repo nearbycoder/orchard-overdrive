@@ -1,0 +1,127 @@
+namespace orchard
+
+test "chapter charts are ordered with well-formed forks and eight deliveries" {
+    let stage: i32 = 0
+    let plots: i32 = 0
+    while stage < 9 {
+        let n: i32 = 0
+        let prev: i32 = 0
+        let fork_x: i32 = 0
+        let lane: i32 = 0
+        while n < 29 {
+            let p = post_at(stage, n, 7919)
+            if p.kind == 0 { break }
+            assert p.x >= prev
+            assert p.x < span(stage)
+            if p.kind == 3 {
+                assert p.lane == lane + 1
+                fork_x = p.x
+                lane += 1
+            } else if p.lane != 0 {
+                assert abs_i(p.lane) == lane
+                assert p.x - fork_x < 240
+            }
+            if p.kind == 7 { plots += 1 }
+            prev = p.x
+            n += 1
+        }
+        assert n <= 28
+        assert lane >= 1
+        stage += 1
+    }
+    assert plots == 8
+}
+
+test "traction coasts, braking pitches the locomotive, storm catches a stalled train" {
+    let e = Engine.default()
+    fresh(mut e)
+    assert start(mut e, 0, 1) == 1
+    step(mut e, 1)
+    while e.tick < 90 { step(mut e, 0) }
+    assert e.speed == 136
+    step(mut e, 1)
+    while e.tick < 117 { step(mut e, 0) }
+    assert e.speed == 127
+    while e.tick < 147 { step(mut e, 2) }
+    assert e.speed < 70
+    assert e.transfer > 50
+    while e.status == 1 && e.tick < 4000 { step(mut e, 2) }
+    assert e.status == 3
+    assert e.finished == 0
+    retry_run(mut e)
+    assert e.status == 1
+    assert e.distance == 0
+    assert valid(e) == 1
+}
+
+test "every rain post can be collected only once" {
+    let e = Engine.default()
+    fresh(mut e)
+    assert start(mut e, 0, 1) == 1
+    while e.distance < 78 * 216 { step(mut e, 0) }
+    step(mut e, 4)
+    assert e.caught == 1
+    assert e.perfect == 1
+    assert e.fruit == 1
+    assert e.water == 2
+    while e.distance < 110 * 216 { step(mut e, 4) }
+    assert e.caught == 1
+    assert e.fruit == 3
+    assert e.water == 0
+}
+
+test "turnout commits on crossing, skipped lane hazards never trigger" {
+    let e = Engine.default()
+    fresh(mut e)
+    assert start(mut e, 0, 1) == 1
+    step(mut e, 8)
+    assert e.route == 0
+    while next_fork(e) < 0 && e.tick < 2000 { step(mut e, 0) }
+    step(mut e, 8)
+    assert e.route == 1
+    while e.distance < 620 * 216 { step(mut e, 0) }
+    step(mut e, 8)
+    assert e.route == 1
+    while e.distance < 800 * 216 { step(mut e, 32) }
+    assert e.caught == 2
+    assert e.hits == 0
+}
+
+test "garage purchases, adjacency and permanent improvement" {
+    let e = Engine.default()
+    fresh(mut e)
+    assert buy(mut e, 0) == 0
+    assert start(mut e, 0, 1) == 1
+    while e.status == 1 && e.tick < 5000 { step(mut e, 32) }
+    assert e.status == 2
+    assert e.finished == 1
+    assert e.cars == 2
+    assert e.bank >= price(0)
+    assert buy(mut e, 0) == 0
+    shed(mut e)
+    assert buy(mut e, 0) == 1
+    assert buy(mut e, 0) == 0
+    assert rain_reach(e) == 44
+    assert swap_cars(mut e, 1, 0) == 1
+    assert swap_cars(mut e, 2, 0) == 0
+    assert car(e, 0) == 2
+    assert start(mut e, 1, 71) == 1
+    while e.tick < 360 { step(mut e, 0) }
+    assert e.water == 2
+    assert valid(e) == 1
+}
+
+test "first load and corrupted saves" {
+    let e = Engine.default()
+    assert valid(e) == 0
+    fresh(mut e)
+    assert valid(e) == 1
+    assert start(mut e, 8, 12) == 0
+    assert start(mut e, -1, 12) == 0
+    assert buy(mut e, 42) == 0
+    e.order = 11
+    assert valid(e) == 0
+    e.order = 1
+    e.finished = 4
+    assert valid(e) == 0
+}

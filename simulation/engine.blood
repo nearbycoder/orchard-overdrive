@@ -1,0 +1,305 @@
+namespace orchard
+
+// No imported services, pointers or heap-owned objects. This struct is both
+// the native test fixture and the complete signed-i32 save image. Distances
+// use 216 units per metre: at 60 Hz, one tick travels exactly speed units
+// when speed is expressed in km/h.
+@repr(C) @derive(Default)
+pub struct Engine {
+    schema: i32
+    finished: i32
+    bank: i32
+    kit: i32
+    cars: i32
+    order: i32
+    gardens: i32
+    total_rain: i32
+    best_ticks: i32
+    best_seed: i32
+    medals: i32
+    runs: i32
+    difficulty: i32
+    assists: i32
+    stage: i32
+    seed: i32
+    status: i32
+    tick: i32
+    distance: i32
+    speed: i32
+    throttle: i32
+    braking: i32
+    transfer: i32
+    wind: i32
+    sway: i32
+    sway_v: i32
+    lead: i32
+    front: i32
+    hull: i32
+    water: i32
+    charge: i32
+    boost: i32
+    route: i32
+    flags: i32
+    fruit: i32
+    caught: i32
+    perfect: i32
+    close: i32
+    hits: i32
+    planted: i32
+    sprinkler: i32
+    active: i32
+    pulsed: i32
+    hose: i32
+    kite: i32
+    jolt: i32
+    jump: i32
+    signal: i32
+    target: i32
+    served: i32
+    prize: i32
+    result: i32
+    newcomer: i32
+    attempts: i32
+    fastest: i32
+}
+
+@export("orchard_new")
+pub fn fresh(mut e: Engine) {
+    e = Engine.default()
+    e.schema = 4
+    e.cars = 1
+    e.order = 1
+    e.difficulty = 1
+    e.seed = 2718
+}
+
+pub fn bit(n: i32) -> i32 {
+    1 << n
+}
+
+pub fn has(value: i32, n: i32) -> bool {
+    (value & bit(n)) != 0
+}
+
+pub fn decimal(slot: i32) -> i32 {
+    match slot { 0 => 1, 1 => 10, 2 => 100, 3 => 1000, _ => 10000 }
+}
+
+pub fn car(e: Engine, slot: i32) -> i32 {
+    if slot < 0 || slot >= e.cars { return 0 }
+    (e.order / decimal(slot)) % 10
+}
+
+pub fn where_is(e: Engine, species: i32) -> i32 {
+    let n: i32 = 0
+    while n < e.cars {
+        if car(e, n) == species { return n }
+        n += 1
+    }
+    -10
+}
+
+pub fn touching(e: Engine, a: i32, b: i32) -> bool {
+    let diff = where_is(e, a) - where_is(e, b)
+    diff == 1 || diff == -1
+}
+
+@export("orchard_price")
+pub fn price(which: i32) -> i32 {
+    match which {
+        0 => 6, 1 => 16, 2 => 24, 3 => 34, 4 => 46, 5 => 60,
+        _ => 0,
+    }
+}
+
+@export("orchard_buy")
+pub fn buy(mut e: Engine, which: i32) -> i32 {
+    let cost = price(which)
+    if e.status != 0 || cost == 0 || e.bank < cost || has(e.kit, which) { return 0 }
+    e.bank -= cost
+    e.kit |= bit(which)
+    1
+}
+
+@export("orchard_swap")
+pub fn swap_cars(mut e: Engine, a: i32, b: i32) -> i32 {
+    if e.status != 0 || a < 0 || b < 0 || a >= e.cars || b >= e.cars || a == b { return 0 }
+    let delta = car(e, b) - car(e, a)
+    e.order += delta * (decimal(a) - decimal(b))
+    1
+}
+
+@export("orchard_help")
+pub fn assistance(mut e: Engine, difficulty: i32, assists: i32) {
+    e.difficulty = std.num.clamp(difficulty, 0, 2)
+    e.assists = assists & 7
+}
+
+pub fn max_hull(e: Engine) -> i32 {
+    if has(e.kit, 2) { 5 } else { 4 }
+}
+
+pub fn abs_i(x: i32) -> i32 { if x < 0 { -x } else { x } }
+
+pub fn upper(e: Engine, n: i32) -> bool {
+    has(e.route, n - 1)
+}
+
+pub fn in_lane(e: Engine, p: Post) -> bool {
+    p.kind == 3 || p.lane == 0 || upper(e, abs_i(p.lane)) == (p.lane > 0)
+}
+
+pub fn rain_reach(e: Engine) -> i32 {
+    let base: i32 = if has(e.kit, 0) { 44 } else { 30 }
+    if e.difficulty == 0 { base + 9 } else { base }
+}
+
+pub fn limit(e: Engine, p: Post) -> i32 {
+    if p.kind == 4 && e.cars >= 4 {
+        return p.value + if car(e, e.cars - 1) == 4 { 17 } else { 8 }
+    }
+    p.value
+}
+
+pub fn next_fork(e: Engine) -> i32 {
+    let x = e.distance / 216
+    let i: i32 = 0
+    while i < 28 {
+        let p = post_at(e.stage, i, e.seed)
+        if p.kind == 0 || p.x - x > 190 { break }
+        if p.kind == 3 && p.x > x && !has(e.flags, i) { return i }
+        i += 1
+    }
+    -1
+}
+
+pub fn launch(mut e: Engine, stage: i32, seed: i32) {
+    e.stage = stage
+    e.seed = seed
+    e.status = 1
+    e.tick = 0
+    e.distance = 0
+    e.speed = 82
+    e.throttle = 0
+    e.braking = 0
+    e.transfer = 0
+    e.wind = 0
+    e.sway = 0
+    e.sway_v = 0
+    e.lead = 216 * if stage < 2 { 158 } else { 126 }
+    e.front = wind_speed(e)
+    e.hull = max_hull(e)
+    e.water = 1
+    e.charge = if has(e.kit, 5) { 50 } else { 18 }
+    e.boost = 0
+    e.route = 0
+    e.flags = 0
+    e.fruit = 0
+    e.caught = 0
+    e.perfect = 0
+    e.close = 0
+    e.hits = 0
+    e.planted = 0
+    e.sprinkler = 0
+    e.active = 0
+    e.pulsed = -1
+    e.hose = 0
+    e.kite = 0
+    e.jolt = 0
+    e.jump = 0
+    e.signal = 0
+    e.target = -1
+    e.served = -1
+    e.prize = 0
+    e.result = 0
+    e.newcomer = 0
+    e.attempts = 0
+    e.fastest = 0
+}
+
+@export("orchard_start")
+pub fn start(mut e: Engine, stage: i32, seed: i32) -> i32 {
+    if e.status != 0 || stage < 0 || stage > 8 || stage > e.finished { return 0 }
+    launch(mut e, stage, std.num.clamp(seed, 1, 9999))
+    1
+}
+
+@export("orchard_shed")
+pub fn shed(mut e: Engine) {
+    e.status = 0
+    e.stage = std.num.min(e.finished, 7)
+    e.signal = 0
+    e.target = -1
+}
+
+@export("orchard_retry")
+pub fn retry_run(mut e: Engine) {
+    if e.status != 0 {
+        let stage = e.stage
+        let seed = e.seed
+        launch(mut e, stage, seed)
+    }
+}
+
+// A delivery missed by a train at speed is retried from an approach marker.
+// Previously resolved rain, hazards and fruit stay resolved. No farming.
+@export("orchard_approach")
+pub fn approach(mut e: Engine) {
+    if e.status != 5 { return }
+    let p = post_at(e.stage, e.target, e.seed)
+    if p.kind != 7 { return }
+    e.distance = (p.x - 144) * 216
+    e.lead = std.num.max(e.lead, 110 * 216)
+    e.speed = 76
+    e.status = 1
+    e.throttle = 0
+    e.boost = 0
+    e.jump = 0
+    e.braking = 0
+    e.hose = 0
+    e.signal = 0
+    e.attempts += 1
+}
+
+pub fn arrive(mut e: Engine) {
+    e.status = 2
+    e.prize = 6 + e.fruit + e.close + e.perfect + e.planted * 3
+    e.result = if e.hits == 0 && e.attempts == 0 { 2 } else { 1 }
+    if e.result == 2 {
+        e.prize += 3
+        e.medals |= bit(e.stage)
+    }
+    e.bank = std.num.min(999999, e.bank + e.prize)
+    e.total_rain = std.num.min(9999999, e.total_rain + e.caught)
+    e.runs = std.num.min(999999, e.runs + 1)
+    if e.stage == 8 && (e.best_ticks == 0 || e.tick < e.best_ticks) {
+        e.best_ticks = e.tick
+        e.best_seed = e.seed
+        e.fastest = 1
+    }
+    if e.stage == e.finished && e.stage < 8 {
+        if e.stage < 4 {
+            e.newcomer = e.cars + 1
+            e.order += e.newcomer * decimal(e.cars)
+            e.cars += 1
+        } else {
+            e.gardens += e.planted
+        }
+        e.finished += 1
+    }
+}
+
+@export("orchard_length")
+pub fn route_length(e: Engine) -> i32 { span(e.stage) }
+
+@export("orchard_post")
+pub fn read_post(e: Engine, i: i32, mut out: Post) {
+    out = post_at(e.stage, i, e.seed)
+    out.value = limit(e, out)
+}
+
+@export("orchard_reach")
+pub fn reach(e: Engine) -> i32 { rain_reach(e) }
+
+@export("orchard_points")
+pub fn points(e: Engine) -> i32 { next_fork(e) }

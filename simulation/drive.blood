@@ -1,0 +1,301 @@
+namespace orchard
+
+// Input bits: toggle traction, hold brake, pulse hose, throw points,
+// engage overdrive, hold hose for the next target. All timers count 60 Hz ticks.
+pub fn wind_speed(e: Engine) -> i32 {
+    let base: i32 = match e.stage {
+        0 => 66, 1 => 72, 2 => 79, 3 => 86, 4 => 91,
+        5 => 96, 6 => 100, 7 => 106, _ => 105,
+    }
+    let tune: i32 = match e.difficulty { 0 => -22, 2 => 13, _ => 0 }
+    let surge: i32 = if e.stage >= 3 { (e.tick / 180 + e.stage) % 9 - 4 } else { 0 }
+    base + tune + surge
+}
+
+priv fn charge_up(mut e: Engine, amount: i32) {
+    e.charge = std.num.min(100, e.charge + amount)
+}
+
+// Hose pressure passes to the next car after each drink. Placement trades
+// a faster condenser at the front for adjacency and braking bonuses.
+priv fn irrigate(mut e: Engine) {
+    if e.water < 1 { return }
+    e.water -= 1
+    let pos = e.active
+    let species = car(e, pos)
+    e.pulsed = pos
+    e.active = (pos + 1) % e.cars
+    e.sprinkler = 28
+    e.fruit += 1
+    if species == 1 {
+        charge_up(mut e, 7)
+        if touching(e, 1, 2) { e.fruit += 1 }
+    } else if species == 3 {
+        charge_up(mut e, 12)
+    } else if species == 5 {
+        if pos > 0 { e.fruit += 1 }
+        if pos < e.cars - 1 { e.fruit += 1 }
+    }
+    charge_up(mut e, 4)
+}
+
+priv fn auto_cars(mut e: Engine) {
+    if e.cars >= 2 {
+        let cycle: i32 = if car(e, 0) == 2 { 360 } else { 540 }
+        if e.tick % cycle == 0 && e.water < 6 {
+            e.water += 1
+            e.signal |= 16384
+        }
+    }
+    if has(e.kit, 1) && e.water > 0 && e.tick % 210 == 0 && e.sprinkler == 0 {
+        irrigate(mut e)
+        e.signal |= 512
+    }
+}
+
+priv fn latch(mut e: Engine, i: i32, d: i32, automatic: bool) {
+    e.flags |= bit(i)
+    e.caught += 1
+    e.signal |= 1
+    e.target = i
+    e.water = std.num.min(6, e.water + 2)
+    e.hose = 21
+    if automatic {
+        e.signal |= 1024
+        e.kite = 420
+    }
+    if abs_i(d) <= 10 {
+        e.perfect += 1
+        e.signal |= 2
+        charge_up(mut e, 12)
+    }
+    charge_up(mut e, 13)
+    irrigate(mut e)
+}
+
+priv fn work_hose(mut e: Engine, keys: i32) {
+    let pulse = has(keys, 2)
+    let holding = has(keys, 5)
+    let auto = has(e.assists, 1) || e.difficulty == 0
+    let kite_ready = has(e.kit, 4) && e.kite == 0
+    let reach_m = rain_reach(e)
+    let x = e.distance / 216
+    let i: i32 = 0
+    while i < 28 {
+        let p = post_at(e.stage, i, e.seed)
+        let d = p.x - x
+        if p.kind == 0 || d > 56 { break }
+        if in_lane(e, p) && !has(e.flags, i) {
+            if p.kind == 7 && abs_i(d) <= 42 {
+                if pulse || holding || (has(e.assists, 2) && abs_i(d) <= 9) {
+                    e.target = i
+                    if p.value != 0 && e.speed > p.value {
+                        e.signal |= 4096
+                        return
+                    }
+                    e.flags |= bit(i)
+                    e.signal |= 128
+                    e.planted += 1
+                    e.hose = 24
+                    e.lead = std.num.min(e.lead + 32 * 216, 232 * 216)
+                    charge_up(mut e, 32)
+                    return
+                }
+            }
+            if p.kind == 1 && abs_i(d) <= reach_m && e.hose == 0 {
+                if pulse || (holding && abs_i(d) <= 15) {
+                    latch(mut e, i, d, false)
+                    return
+                }
+                if (auto || kite_ready) && abs_i(d) <= 8 {
+                    latch(mut e, i, d, true)
+                    return
+                }
+            }
+        }
+        i += 1
+    }
+    if pulse && e.hose == 0 && e.water > 0 {
+        irrigate(mut e)
+        e.hose = 11
+        e.signal |= 4
+    }
+}
+
+priv fn incident(mut e: Engine, p: Post, i: i32) {
+    e.served = i
+    let lim = limit(e, p)
+    let margin = if p.kind == 5 { e.speed - lim } else { lim - e.speed }
+    let stress = std.num.min(45, abs_i(e.sway) / 3 + abs_i(e.transfer) / 5)
+    if p.kind == 5 { e.jump = if margin >= 0 || e.boost > 0 { 51 } else { 21 } }
+    if margin >= 0 || e.boost > 0 {
+        e.signal |= 16
+        if margin >= 0 && margin <= 9 && e.boost == 0 {
+            e.signal |= 32
+            e.close += 1
+            charge_up(mut e, 19)
+        } else if e.boost == 0 {
+            charge_up(mut e, 6)
+        }
+        if p.kind == 5 { e.fruit += 1 }
+    } else {
+        e.signal |= 64
+        e.hits += 1
+        e.jolt = 32
+        if e.difficulty != 0 || e.hull > 1 { e.hull -= 1 }
+        // A lurch compresses the couplers and scrubs speed. Heavy pitch and
+        // crosswind increase the distance conceded to the dust front.
+        e.speed = std.num.max(36, e.speed - 23 - stress / 3)
+        e.lead -= 216 * (if has(e.kit, 2) { 7 } else { 14 + stress / 3 })
+        e.sway_v += if e.wind < 0 { -24 } else { 24 }
+        e.water = std.num.max(0, e.water - 1)
+    }
+}
+
+priv fn check_posts(mut e: Engine) {
+    let x = e.distance / 216
+    let i: i32 = 0
+    while i < 28 {
+        let p = post_at(e.stage, i, e.seed)
+        if p.kind == 0 || p.x > x { break }
+        if !has(e.flags, i) {
+            if !in_lane(e, p) {
+                e.flags |= bit(i)
+            } else if p.kind == 1 {
+                if x - p.x > rain_reach(e) { e.flags |= bit(i) }
+            } else if p.kind == 7 {
+                if x - p.x > 42 {
+                    e.target = i
+                    e.status = 5
+                    return
+                }
+            } else {
+                e.flags |= bit(i)
+                if p.kind == 3 {
+                    e.signal |= 8192
+                    e.served = i
+                    if has(e.kit, 3) && upper(e, p.lane) {
+                        e.signal |= 2048
+                        e.hull = std.num.min(e.hull + 1, max_hull(e))
+                        e.water = std.num.min(6, e.water + 2)
+                    }
+                } else {
+                    incident(mut e, p, i)
+                }
+            }
+        }
+        i += 1
+    }
+}
+
+priv fn forces(mut e: Engine, keys: i32) {
+    let driving_aid = has(e.assists, 0) || e.difficulty == 0
+    let x = e.distance / 216
+    let mass = e.cars * 2 + e.water / 2
+    let old_speed = e.speed
+    let brake = has(keys, 1)
+    if has(keys, 0) { e.throttle = 1 - e.throttle }
+    if brake {
+        e.throttle = 0
+        e.boost = 0
+    }
+    let aiming: i32 = if e.throttle == 1 { 136 } else { 84 }
+    let crosswind = ((e.tick + e.stage * 37) % 300 - 150)
+    e.wind = (abs_i(crosswind) - 75) / 5
+    let i: i32 = 0
+    let anticipated = false
+    while i < 28 {
+        let p = post_at(e.stage, i, e.seed)
+        let d = p.x - x
+        if p.kind == 0 || d > 150 { break }
+        if in_lane(e, p) {
+            if p.kind == 4 && abs_i(d) < 96 {
+                let sign: i32 = if i % 2 == 0 { -1 } else { 1 }
+                e.wind = (96 - abs_i(d)) * sign
+            }
+            if driving_aid && !anticipated && d >= 0 && p.kind >= 2 && p.kind != 3 && !has(e.flags, i) {
+                let lim = limit(e, p)
+                if p.kind == 5 && d < 125 {
+                    aiming = std.num.max(aiming, lim + 5)
+                    anticipated = true
+                } else if p.kind != 5 && p.value != 0 && d < 68 {
+                    aiming = std.num.min(aiming, lim - 5)
+                    brake = brake || e.speed > lim - 3
+                    anticipated = true
+                    e.boost = 0
+                }
+            }
+        }
+        i += 1
+    }
+    if e.boost > 0 {
+        aiming = 161
+        brake = false
+    }
+    if brake {
+        e.braking += 1
+        let rate: i32 = if mass > 8 && e.tick % 3 == 0 { 1 } else { 2 }
+        e.speed = std.num.max(28, e.speed - rate)
+        if e.cars >= 3 && e.speed > 46 && e.braking % 5 == 0 {
+            let regen: i32 = if touching(e, 1, 3) { 4 } else { 2 }
+            charge_up(mut e, regen)
+        }
+    } else {
+        e.braking = 0
+        if e.speed < aiming {
+            if e.boost > 0 { e.speed = std.num.min(aiming, e.speed + 3) }
+            else if e.throttle == 1 || aiming > 84 {
+                if e.cars >= 3 || e.tick % 5 != 0 { e.speed += 1 }
+            } else if e.tick % 2 == 0 { e.speed += 1 }
+        } else if e.speed > aiming && e.tick % 3 == 0 {
+            e.speed -= 1
+        }
+    }
+    // Longitudinal transfer is a lagged acceleration. Sway is a damped
+    // suspension, excited by a gust and softened by the ballast at the tail.
+    e.transfer = (e.transfer * 11 + (old_speed - e.speed) * 48) / 12
+    let ballast: i32 = if car(e, e.cars - 1) == 4 { 145 } else { 100 }
+    let force = (e.wind * e.speed) / ballast
+    e.sway_v = (e.sway_v * 11 + force - e.sway) / 14
+    e.sway = std.num.clamp(e.sway + e.sway_v, -180, 180)
+}
+
+@export("orchard_step")
+pub fn step(mut e: Engine, keys: i32) {
+    if e.status != 1 { return }
+    e.signal = 0
+    e.target = -1
+    e.served = -1
+    e.tick += 1
+    e.hose = std.num.max(0, e.hose - 1)
+    e.kite = std.num.max(0, e.kite - 1)
+    e.sprinkler = std.num.max(0, e.sprinkler - 1)
+    e.jolt = std.num.max(0, e.jolt - 1)
+    e.boost = std.num.max(0, e.boost - 1)
+    e.jump = std.num.max(0, e.jump - 1)
+    if has(keys, 3) {
+        let n = next_fork(e)
+        if n >= 0 {
+            let p = post_at(e.stage, n, e.seed)
+            e.route ^= bit(p.lane - 1)
+            e.signal |= 8
+        }
+    }
+    if has(keys, 4) && e.charge == 100 && e.boost == 0 {
+        e.boost = if has(e.kit, 5) { 240 } else { 171 }
+        e.signal |= 256
+        e.charge = 0
+        e.throttle = 1
+    }
+    forces(mut e, keys)
+    e.distance += e.speed
+    e.front = wind_speed(e)
+    e.lead = std.num.min(232 * 216, e.lead + e.speed - e.front)
+    work_hose(mut e, keys)
+    auto_cars(mut e)
+    check_posts(mut e)
+    if e.status == 5 { return }
+    if e.lead <= 0 { e.status = 3 }
+    else if e.hull <= 0 { e.status = 4 }
+    else if e.distance >= span(e.stage) * 216 { arrive(mut e) }
+}

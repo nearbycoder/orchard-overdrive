@@ -1,0 +1,12 @@
+.scratch/
+node_modules/
+*.log
+.env*
+*.dat
+*.wav
+*.latents
+**/.blood/
+**/.cache/
+__pycache__/
+.DS_Store
+Thumbs.db
