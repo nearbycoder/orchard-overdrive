@@ -8,7 +8,10 @@ pub fn valid(e: Engine) -> i32 {
     if e.schema != 4 || e.status < 0 || e.status > 5 { return 0 }
     if e.finished < 0 || e.finished > 8 || e.stage < 0 || e.stage > e.finished { return 0 }
     if e.cars != std.num.min(5, e.finished + 1) || e.order < 1 || e.order > 54321 { return 0 }
-    if e.kit < 0 || e.kit > 63 || e.bank < 0 || e.bank > 999999 { return 0 }
+    if e.kit < 0 || e.kit > 1023 || e.bank < 0 || e.bank > 999999 { return 0 }
+    if e.trial < 0 || e.trial > 4 || (e.trial != 0 && e.stage != 8) { return 0 }
+    if e.stamps < 0 || e.stamps > 15 || e.awarded < 0 || e.awarded > 1 { return 0 }
+    if e.boosts < 0 || e.boosts > 99999 { return 0 }
     if e.gardens < 0 || e.gardens > 8 || e.total_rain < 0 || e.total_rain > 9999999 { return 0 }
     if e.runs < 0 || e.runs > 999999 || e.medals < 0 || e.medals > 511 { return 0 }
     if e.difficulty < 0 || e.difficulty > 2 || e.assists < 0 || e.assists > 7 { return 0 }

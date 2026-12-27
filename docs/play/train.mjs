@@ -6,6 +6,7 @@ export const K = Object.freeze({ RAIN: 1, BEND: 2, FORK: 3, WIND: 4, JUMP: 5, GA
 export const SIG = Object.freeze({
   CATCH: 1, PERFECT: 2, WATER: 4, TOGGLE: 8, SAFE: 16, CLOSE: 32, HIT: 64, PLANT: 128,
   BOOST: 256, DRIP: 512, KITE: 1024, SERVICE: 2048, FAST: 4096, POINTS: 8192, PEAR: 16384,
+  REPAIR: 32768, GUARD: 65536,
 });
 
 export class Train {
@@ -63,6 +64,8 @@ export class Train {
     this.book();
     return true;
   }
+  service(n) { if (!this.api.orchard_trial(this.base, n)) return false; this.book(); return true; }
+  unlock(i) { return this.api.orchard_unlock(i); }
   step(keys) { this.api.orchard_step(this.base, keys); }
   retry() { this.api.orchard_retry(this.base); this.book(); }
   approach() { this.api.orchard_approach(this.base); }

@@ -9,7 +9,7 @@ pub fn wind_speed(e: Engine) -> i32 {
     }
     let tune: i32 = match e.difficulty { 0 => -22, 2 => 13, _ => 0 }
     let surge: i32 = if e.stage >= 3 { (e.tick / 180 + e.stage) % 9 - 4 } else { 0 }
-    base + tune + surge
+    base + tune + surge + if e.trial == 3 { 22 } else { 0 }
 }
 
 priv fn charge_up(mut e: Engine, amount: i32) {
@@ -43,7 +43,7 @@ priv fn auto_cars(mut e: Engine) {
     if e.cars >= 2 {
         let cycle: i32 = if car(e, 0) == 2 { 360 } else { 540 }
         if e.tick % cycle == 0 && e.water < 6 {
-            e.water += 1
+            e.water = std.num.min(6, e.water + if has(e.kit, 7) { 2 } else { 1 })
             e.signal |= 16384
         }
     }
@@ -56,6 +56,10 @@ priv fn auto_cars(mut e: Engine) {
 priv fn latch(mut e: Engine, i: i32, d: i32, automatic: bool) {
     e.flags |= bit(i)
     e.caught += 1
+    if has(e.kit, 8) && e.caught % 3 == 0 && e.hull < max_hull(e) {
+        e.hull += 1
+        e.signal |= 32768
+    }
     e.signal |= 1
     e.target = i
     e.water = std.num.min(6, e.water + 2)
@@ -128,7 +132,11 @@ priv fn incident(mut e: Engine, p: Post, i: i32) {
     let margin = if p.kind == 5 { e.speed - lim } else { lim - e.speed }
     let stress = std.num.min(45, abs_i(e.sway) / 3 + abs_i(e.transfer) / 5)
     if p.kind == 5 { e.jump = if margin >= 0 || e.boost > 0 { 51 } else { 21 } }
-    if margin >= 0 || e.boost > 0 {
+    if margin < 0 && e.boost == 0 && has(e.kit, 9) && e.charge >= 40 {
+        e.charge -= 40
+        e.signal |= 65536
+        if p.kind == 5 { e.jump = 51 }
+    } else if margin >= 0 || e.boost > 0 {
         e.signal |= 16
         if margin >= 0 && margin <= 9 && e.boost == 0 {
             e.signal |= 32
@@ -199,7 +207,8 @@ priv fn forces(mut e: Engine, keys: i32) {
         e.throttle = 0
         e.boost = 0
     }
-    let aiming: i32 = if e.throttle == 1 { 136 } else { 84 }
+    let top: i32 = if has(e.kit, 6) { 146 } else { 136 }
+    let aiming = if e.throttle == 1 { top } else { 84 }
     let crosswind = ((e.tick + e.stage * 37) % 300 - 150)
     e.wind = (abs_i(crosswind) - 75) / 5
     let i: i32 = 0
@@ -285,6 +294,7 @@ pub fn step(mut e: Engine, keys: i32) {
         e.boost = if has(e.kit, 5) { 240 } else { 171 }
         e.signal |= 256
         e.charge = 0
+        e.boosts += 1
         e.throttle = 1
     }
     forces(mut e, keys)

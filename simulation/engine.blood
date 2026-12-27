@@ -61,6 +61,10 @@ pub struct Engine {
     newcomer: i32
     attempts: i32
     fastest: i32
+    stamps: i32
+    trial: i32
+    awarded: i32
+    boosts: i32
 }
 
 @export("orchard_new")
@@ -108,14 +112,21 @@ pub fn touching(e: Engine, a: i32, b: i32) -> bool {
 pub fn price(which: i32) -> i32 {
     match which {
         0 => 6, 1 => 16, 2 => 24, 3 => 34, 4 => 46, 5 => 60,
+        6 => 36, 7 => 42, 8 => 58, 9 => 72,
         _ => 0,
     }
+}
+
+@export("orchard_unlock")
+pub fn unlock(which: i32) -> i32 {
+    match which { 6 => 4, 7 => 4, 8 => 6, 9 => 8, _ => 0 }
 }
 
 @export("orchard_buy")
 pub fn buy(mut e: Engine, which: i32) -> i32 {
     let cost = price(which)
     if e.status != 0 || cost == 0 || e.bank < cost || has(e.kit, which) { return 0 }
+    if e.finished < unlock(which) { return 0 }
     e.bank -= cost
     e.kit |= bit(which)
     1
@@ -215,12 +226,24 @@ pub fn launch(mut e: Engine, stage: i32, seed: i32) {
     e.newcomer = 0
     e.attempts = 0
     e.fastest = 0
+    e.awarded = 0
+    e.boosts = 0
 }
 
 @export("orchard_start")
 pub fn start(mut e: Engine, stage: i32, seed: i32) -> i32 {
     if e.status != 0 || stage < 0 || stage > 8 || stage > e.finished { return 0 }
+    e.trial = 0
     launch(mut e, stage, std.num.clamp(seed, 1, 9999))
+    1
+}
+
+@export("orchard_trial")
+pub fn service(mut e: Engine, trial: i32) -> i32 {
+    if e.status != 0 || e.finished != 8 || trial < 1 || trial > 4 { return 0 }
+    let seed: i32 = match trial { 1 => 4815, 2 => 1604, 3 => 7139, _ => 9229 }
+    e.trial = trial
+    launch(mut e, 8, seed)
     1
 }
 
@@ -228,6 +251,7 @@ pub fn start(mut e: Engine, stage: i32, seed: i32) -> i32 {
 pub fn shed(mut e: Engine) {
     e.status = 0
     e.stage = std.num.min(e.finished, 7)
+    e.trial = 0
     e.signal = 0
     e.target = -1
 }
@@ -269,10 +293,23 @@ pub fn arrive(mut e: Engine) {
         e.prize += 3
         e.medals |= bit(e.stage)
     }
+    if e.trial > 0 {
+        let met = match e.trial {
+            1 => e.caught >= 8,
+            2 => e.hits == 0 && e.boosts == 0,
+            3 => true,
+            _ => e.tick <= 63 * 60 && e.hits == 0,
+        }
+        if met {
+            e.awarded = 1
+            if !has(e.stamps, e.trial - 1) { e.prize += 20 }
+            e.stamps |= bit(e.trial - 1)
+        }
+    }
     e.bank = std.num.min(999999, e.bank + e.prize)
     e.total_rain = std.num.min(9999999, e.total_rain + e.caught)
     e.runs = std.num.min(999999, e.runs + 1)
-    if e.stage == 8 && (e.best_ticks == 0 || e.tick < e.best_ticks) {
+    if e.stage == 8 && e.trial == 0 && (e.best_ticks == 0 || e.tick < e.best_ticks) {
         e.best_ticks = e.tick
         e.best_seed = e.seed
         e.fastest = 1

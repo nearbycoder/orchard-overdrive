@@ -82,6 +82,16 @@ def brush(d,x,y,w,h,c,slant=0,n=14):
 
 def art():
     save(COVER,'../media/cover',90)
+    # Extend the quiet sky and the reflection above/below a phone crop.
+    portrait=Image.new('RGB',(818,1740))
+    portrait.paste(COVER.crop((854,0,1672,941)),(0,409))
+    sky=COVER.crop((0,8,710,260)).resize((818,409))
+    edge=COVER.crop((854,0,1672,34)).transpose(Image.Transpose.FLIP_TOP_BOTTOM).resize((818,409))
+    portrait.paste(Image.composite(edge,sky,Image.linear_gradient('L').resize((818,409))),(0,0))
+    ground=COVER.crop((854,814,1672,941)).transpose(Image.Transpose.FLIP_TOP_BOTTOM).resize((818,390))
+    lower=Image.composite(ground.filter(ImageFilter.GaussianBlur(20)),ground,Image.linear_gradient('L').resize((818,390)))
+    portrait.paste(lower,(0,1350))
+    save(portrait,'portrait',85)
     # Trace of the larger balloon, with a transparent edge at the ferrule.
     path='M1005 49L1010 50L1011 60L1008 65L1008 70Q1026 73 1020 86C1036 108 1051 140 1049 172Q1049 205 1013 222L1013 230L1005 232L1004 238L998 239L993 248L999 251L997 263L963 256L967 246L976 245L978 236L971 231L973 225L966 220L967 214C937 207 924 188 927 165C931 135 959 108 979 83Q980 71 996 70L1004 62Z'
     x,y=917,42

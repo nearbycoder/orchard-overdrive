@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123541">
+  <meta name="description" content="Drive the last orchard train across the salt. Catch rain, throw switches and beat the dust in this free browser game.">
+  <title>Play Orchard Overdrive</title>
+  <link rel="icon" href="../assets/signal.svg" type="image/svg+xml">
+  <link rel="preload" href="../media/cover.webp" as="image">
+  <link rel="preload" href="../assets/fonts/condensed.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="cab.css">
+  <link rel="stylesheet" href="tickets.css">
+  <script type="module" src="game.mjs"></script>
+</head>
+<body>
+  <main id="game" aria-label="Orchard Overdrive">
+    <canvas id="view" aria-label="The orchard train and its route. Check the speed, storm distance and upcoming track signals in the cab."></canvas>
+    <div id="poster"></div>
+    <div id="cab" hidden></div>
+    <div id="screen">
+      <div class="loading">
+        <img src="../assets/wordmark.svg" alt="Orchard Overdrive">
+        <p id="loading" role="status">Raising steam…</p>
+        <noscript>Enable JavaScript and WebAssembly to play.</noscript>
+      </div>
+    </div>
+    <div id="caption" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <div id="count" hidden></div>
+  </main>
+</body>
+</html>
