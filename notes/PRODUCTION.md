@@ -43,7 +43,9 @@ Only one tree can ride at the front. For instance, a speed run with Orange leadi
 
 ## Build details
 
-The release was built on Ubuntu 26.04.1 with Blood 0.0.24 (store vintage `e480e909`), Clang and LLD 21.1.8, Python 3.12.16 and Node.js 22.22.1. [The build script](../tools/build.sh) uses `BLOOD_DB` or a dedicated cache directory. Its `BLOOD_CPU=-mno-simd128` setting is confined to the final Wasm invocation. The native tests run with normal host settings.
+The original release was built on Ubuntu 26.04.1 with Blood 0.0.24 (store vintage `e480e909`), Clang and LLD 21.1.8, Python 3.12.16 and Node.js 22.22.1.
+
+The checked-in module was rebuilt with Blood 0.0.28 (store vintage `b6a0044a`), Clang and LLD 21.1.8, Python 3.14.4 and Node.js 26.15.1. [The build script](../tools/build.sh) uses `BLOOD_DB` or a dedicated cache directory. Its `BLOOD_CPU=-mno-simd128` setting is confined to the final Wasm invocation. The native tests run with normal host settings.
 
 The entire game is checked in, including the compiled module. No media tools are needed for gameplay or for rebuilding the simulation. Development tools use paths relative to the repository. Intermediate artwork and camera frames can take several gigabytes, so give the camera an output directory outside the public site.
 

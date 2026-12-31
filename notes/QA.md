@@ -35,8 +35,8 @@ A second run with the pace marker enabled reached the story ending in 7 minutes 
 
 ## Simulation and build
 
-- Nine native Blood tests passed and the linter reported no findings. A clean, separate compiler cache reproduced the field layout and the 23,982-byte module byte for byte. The build versions and flags are in [production notes](PRODUCTION.md).
-- The SHA-256 of [game.wasm](../docs/play/game.wasm) is `d625483c28e22452dc0e3d966867a67369e7ffd4debf95d8b943b1fbf17fa1f9`. It has no imports.
+- The original Blood 0.0.24 build produced a 23,982-byte module with SHA-256 `d625483c28e22452dc0e3d966867a67369e7ffd4debf95d8b943b1fbf17fa1f9`.
+- With Blood 0.0.28, all nine native tests passed and the linter reported no findings. A clean, separate compiler cache reproduced the field layout and the 25,428-byte [game.wasm](../docs/play/game.wasm) byte for byte. It has no imports and its SHA-256 is `385d3115a480082a1c762db59a13f889ef8f8e8385e0214a5785907a2f63d16a`. The build versions and flags are in [production notes](PRODUCTION.md).
 - [The Wasm test](../tests/journey.mjs) runs all eight story legs and compares a second engine restored mid-run against the first. It checks a missed delivery loop, replay rewards, every brass ticket, every purchase, special services twice, three car orders and a Sunday run with planting help. It checks the geometry and contents of all 9,999 seed addresses, comprising 9,433 distinct combinations of boards and speed limits. Only a sample of those routes was driven.
 - The same test checks both ways to lose and retry. A fresh Redline driver reached the ending without a collision and completed all four specials. On the last homeward leg, its lead dipped to seven metres.
 - [Pace tests](../tests/pace.mjs) check faster, slower and equal finishes, mid-run restore, earlier saves that lack splits, invalid history and the limit on detailed run data.

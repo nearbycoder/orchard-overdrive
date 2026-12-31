@@ -58,7 +58,7 @@ Saves use this browser’s local storage under `nearbycoder.orchard-overdrive.v4
 
 The [Blood](https://blood-lang.org/) package in [simulation](simulation/) owns the fixed-step motion, wind, track, collisions, pressure, irrigation, economy, progression, achievements and save validation. The [browser host](docs/play/) draws the world, reads input, plays recordings, runs menus and persists the engine image. The shipped [Wasm](docs/play/game.wasm) has no imports.
 
-Use the [Blood 0.0.24 release](https://github.com/anomalyco/blood/releases/tag/v0.0.24), Clang and LLD with WebAssembly support, Bash, Python 3.10+ and Node.js 22+. Put the desired toolchain on PATH. From the repository root run
+Use the [Blood 0.0.28 release](https://github.com/anomalyco/blood/releases/tag/v0.0.28), Clang and LLD with WebAssembly support, Bash, Python 3.10+ and Node.js 22+. Put the desired toolchain on PATH. From the repository root run
 
 ```sh
 bash tools/build.sh
